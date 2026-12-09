@@ -3,7 +3,7 @@ import { Query } from "../../components/Query";
 import { RatingsTable } from "../../components/RatingsTable";
 import { PageHeader, Panel, StatusChip } from "../../components/ui";
 import { useGuide, useMeta } from "../../lib/api";
-import { DIM_COLOR } from "../../lib/constants";
+import { DIM_INK } from "../../lib/constants";
 import "../../components/OverallRating.css";
 
 interface Data {
@@ -28,9 +28,9 @@ interface Data {
 
 /** The three stages and the levels each covers, as on the AI Maturity Score card. */
 const STAGES = [
-  { stage: "Crawl", levels: "Levels 1–2", span: 2 },
-  { stage: "Walk", levels: "Level 3", span: 1 },
-  { stage: "Run", levels: "Levels 4–5", span: 2 },
+  { stage: "Foundational", levels: "Levels 1–2", span: 2 },
+  { stage: "Advanced", levels: "Level 3", span: 1 },
+  { stage: "Leading", levels: "Levels 4–5", span: 2 },
 ];
 
 export default function Levels() {
@@ -42,7 +42,7 @@ function View({ d }: { d: Data }) {
   const { data: meta } = useMeta();
   return (
     <>
-      <PageHeader lede="The same five levels apply to every retailer. Levels 1–2 are Crawl, Level 3 is Walk, Levels 4–5 are Run." />
+      <PageHeader lede="The same five levels apply to every retailer. Levels 1–2 are Foundational, Level 3 is Advanced, Levels 4–5 are Leading." />
 
       {/* Which levels make up each stage, above the five level cards */}
       <div className="stages" aria-hidden="true">
@@ -157,7 +157,7 @@ function View({ d }: { d: Data }) {
               {(meta?.dimensions.map((x) => x.code) ?? []).map((dc) => (
                 <tr key={dc}>
                   <th scope="row">
-                    <span className="dimcode" style={{ color: DIM_COLOR[dc] }}>
+                    <span className="dimcode" style={{ color: DIM_INK[dc] }}>
                       {dc}
                     </span>
                     <small>

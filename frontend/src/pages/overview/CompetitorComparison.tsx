@@ -6,7 +6,6 @@ import {
   ChevronRight20Regular,
   DocumentPdf20Regular,
   DocumentTable20Regular,
-  PlugConnected20Regular,
   Trophy20Regular,
   type FluentIcon,
 } from "@fluentui/react-icons";
@@ -46,6 +45,7 @@ import {
   type QRow,
 } from "../../lib/api";
 import {
+  COMING_SOON,
   DIM_COLOR,
   DIM_TINT,
   VENDOR_COLOR,
@@ -65,8 +65,10 @@ import { dryRunQuestions, hasDryRun } from "../../lib/dryRun";
 
 /* Retailer comparison: the list does not follow the header retailer; it is always loaded for
  * CMP_RETAILER. Only the retailers in CMP_OPEN can be picked on either side; the rest are greyed out. */
-const CMP_RETAILER = "best-buy";
-const CMP_OPEN = ["best-buy", "amazon"];
+const CMP_RETAILER = "harvey-norman";
+/** The market the retailer comparison is loaded for: the enabled retailers are in Australia */
+const CMP_MARKET = "AU";
+const CMP_OPEN = ["harvey-norman", "jb-hi-fi"];
 /** Competitor and Technology partner comparisons: only these can be picked; the rest are greyed out. */
 const VENDOR_OPEN: Record<string, string[]> = {
   competitor: ["microsoft", "apple"],
@@ -74,9 +76,8 @@ const VENDOR_OPEN: Record<string, string[]> = {
 };
 /** Comparison names that are header retailers, so their logo, scores and pop-up match. */
 const CMP_SLUG: Record<string, { slug: string; name: string }> = {
-  "best buy": { slug: "best-buy", name: "Best Buy" },
-  "amazon.com": { slug: "amazon", name: "Amazon" },
-  amazon: { slug: "amazon", name: "Amazon" },
+  "harvey norman": { slug: "harvey-norman", name: "Harvey Norman" },
+  "jb hi-fi": { slug: "jb-hi-fi", name: "JB Hi-Fi" },
 };
 
 interface Bench {
@@ -146,8 +147,8 @@ function View({ d }: { d: Data }) {
   const { period } = useFilters();
   // The retailers picked in Retailer comparison (left first); their questions show below
   const [retailers, setRetailers] = useState<Picked[]>([
-    { slug: "best-buy", name: "Best Buy" },
-    { slug: "amazon", name: "Amazon" },
+    { slug: "harvey-norman", name: "Harvey Norman" },
+    { slug: "jb-hi-fi", name: "JB Hi-Fi" },
   ]);
   // The Retailer comparison tab lists the compared retailers' questions; the other tabs keep the competitive questions
   const [kind, setKind] = useState<Kind>("retailer");
@@ -302,10 +303,10 @@ function RetailerQuestions({
   }, [focus]);
   const qs = useQueries({
     queries: retailers.map((r) => ({
-      queryKey: ["/api/outcomes", r.slug, f.market, f.period, f.sku],
+      queryKey: ["/api/outcomes", r.slug, CMP_MARKET, f.period, f.sku],
       queryFn: () =>
         getJSON<Outcomes>(
-          `/api/outcomes?${new URLSearchParams({ retailer: r.slug, market: f.market, period: f.period, sku: f.sku })}`,
+          `/api/outcomes?${new URLSearchParams({ retailer: r.slug, market: CMP_MARKET, period: f.period, sku: f.sku })}`,
         ),
       enabled: f.ready,
     })),
@@ -426,23 +427,25 @@ const KINDS: { value: Kind; label: string; short: string; icon: FluentIcon }[] =
       short: "Competitors",
       icon: Trophy20Regular,
     },
-    {
-      value: "partner",
-      label: "Technology partner comparison",
-      short: "Partners",
-      icon: PlugConnected20Regular,
-    },
+    // Hidden for now: uncomment (and re-import PlugConnected20Regular) to show Technology partner comparison again
+    // {
+    //   value: "partner",
+    //   label: "Technology partner comparison",
+    //   short: "Partners",
+    //   icon: PlugConnected20Regular,
+    // },
   ];
+/* Fluent 2 shared colours at tint20–tint30: soft, and distinct from one another */
 const PALETTE = [
-  "#eb6834",
-  "#1baf7a",
-  "#e87ba4",
-  "#6250d6",
-  "#eda100",
-  "#00a3a3",
-  "#8a5a44",
-  "#2a78d6",
-  "#c239b3",
+  "#e9835e", // dark orange tint30
+  "#2aa0a4", // teal tint20
+  "#ef85c8", // pink tint30
+  "#9184ee", // lavender tint20
+  "#efb839", // marigold tint20
+  "#31afcc", // cyan tint20
+  "#89989d", // platinum tint20
+  "#3595de", // blue tint20
+  "#d161c4", // berry tint20
 ];
 const colorOf = (name: string, options: string[]) =>
   VENDOR_COLOR[name] ??
@@ -471,7 +474,10 @@ function retailerCmp(c: Cmp): Cmp {
     const scores = Object.fromEntries(
       c.dimensions.map((d) => [d.code, sampleValue(slug, d.code, e.scores[d.code] ?? 0)]),
     );
-    const vals = Object.values(scores);
+    // Dimensions still coming soon are left out of the overall
+    const vals = Object.entries(scores)
+      .filter(([code]) => !COMING_SOON.has(code as DimCode))
+      .map(([, v]) => v);
     return {
       ...named,
       scores,
@@ -500,9 +506,12 @@ const VENDOR_LOGO: Record<string, string> = {
   hp: "/logos/hp.svg",
   dell: "/logos/dell.svg",
   lenovo: "/logos/lenovo.svg",
+  // Retailers: the key is the slug without hyphens (jb-hi-fi → jbhifi)
+  jbhifi: "/JB_HiFi.png",
+  harveynorman: "/HarveyNorman.png",
 };
 const lvText = (v: number | null | undefined) =>
-  v == null ? "—" : v >= 1 ? v.toFixed(2) : "Not established";
+  v == null ? "—" : v > 0 ? v.toFixed(2) : "Not established";
 
 /** Plain coloured tile with the name's initial (no brand artwork). */
 function Mark({
@@ -562,11 +571,12 @@ function Compare({
 
   // The retailer tab does not follow the header retailer
   const retailer = kind === "retailer" ? CMP_RETAILER : f.retailer;
+  const market = kind === "retailer" ? CMP_MARKET : f.market;
   const q = useQuery({
-    queryKey: ["comparison", kind, retailer, f.market, period, f.sku],
+    queryKey: ["comparison", kind, retailer, market, period, f.sku],
     queryFn: () =>
       getJSON<Cmp>(
-        `/api/comparison?${new URLSearchParams({ kind, retailer, market: f.market, period, sku: f.sku })}`,
+        `/api/comparison?${new URLSearchParams({ kind, retailer, market, period, sku: f.sku })}`,
       ),
     enabled: f.ready,
     placeholderData: (p) => (p?.kind === kind ? p : undefined),
@@ -1098,6 +1108,31 @@ function EntityCard({
 
       <ul className="ecard__dims">
         {dims.map((x) => {
+          // Not scored yet: shown at 0.00, greyed out, no comparison badge, and not clickable
+          if (COMING_SOON.has(x.code as DimCode))
+            return (
+              <li key={x.code}>
+                <button
+                  type="button"
+                  className="erow is-soon"
+                  disabled
+                  style={{
+                    ["--dc" as string]: DIM_COLOR[x.code],
+                    ["--dt" as string]: DIM_TINT[x.code],
+                  }}
+                  title={`${x.name} · coming soon`}
+                  aria-label={`${x.code} ${x.name}: coming soon`}
+                >
+                  <span className="erow__code">{x.code}</span>
+                  <span className="erow__name">{shortName(x.code, x.name)}</span>
+                  <span className="erow__val">0.00</span>
+                  <span className="erow__bar">
+                    <i style={{ width: 0 }} />
+                  </span>
+                  <span className="erow__diff" />
+                </button>
+              </li>
+            );
           const v = e.scores[x.code];
           const d = vs ? diff(v, vs.scores[x.code]) : null;
           return (
@@ -1169,7 +1204,10 @@ function MonthByMonth({
     dim !== "all"
       ? (e.trend[dim] ?? [])
       : c.months.map((_, i) => {
-          const vs = dims.map((d) => e.trend[d]?.[i] ?? null);
+          // Dimensions still coming soon are left out of the overall
+          const vs = dims
+            .filter((d) => !COMING_SOON.has(d as DimCode))
+            .map((d) => e.trend[d]?.[i] ?? null);
           return vs.every((v) => v != null)
             ? (vs as number[]).reduce((a, b) => a + b, 0) / vs.length
             : null;
@@ -1221,7 +1259,10 @@ function MonthByMonth({
             onChange={setDim}
             options={[
               { value: "all", label: "Overall" },
-              ...dims.map((x) => ({ value: x, label: x })),
+              // Dimensions still coming soon have no chart yet
+              ...dims
+                .filter((x) => !COMING_SOON.has(x as DimCode))
+                .map((x) => ({ value: x, label: x })),
             ]}
           />
         </div>

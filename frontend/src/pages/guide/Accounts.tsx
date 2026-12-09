@@ -3,9 +3,11 @@ import { BrandLogo } from '../../components/BrandLogo'
 import { Query } from '../../components/Query'
 import { PageHeader, Panel } from '../../components/ui'
 import { useGuide } from '../../lib/api'
-import { DIM_COLOR, fmtPeriod } from '../../lib/constants'
+import { DIM_INK, fmtPeriod } from '../../lib/constants'
 import { RUN_PARAMETERS } from '../../lib/runParameters'
 import { sampleLabel } from '../../lib/sample'
+import { useFilters } from '../../lib/filters'
+import { REGIONS, REGION_BY_COUNTRY, retailerDisabled } from '../../lib/headerOptions'
 
 interface Data {
   accounts: { retailer: string; slug: string; segment: string; route: string; market: string; market_code: string; peers: string[]; periods: number; latest: string; data_source: string; scores: Record<string, string> }[]
@@ -17,15 +19,14 @@ export default function Accounts() {
   return <Query q={q}>{(d) => <View d={d} />}</Query>
 }
 
-/** The accounts on this list: Best Buy and Amazon, both in the US (Americas). */
-const SHOWN = [
-  { slug: 'best-buy', market: 'US' },
-  { slug: 'amazon', market: 'US' },
-]
-
 function View({ d }: { d: Data }) {
   const nav = useNavigate()
-  const accounts = d.accounts.filter((a) => SHOWN.some((s) => s.slug === a.slug && s.market === a.market_code))
+  // The accounts in the header's region (Americas, Asia or EMEA); disabled retailers are left out
+  const { market } = useFilters()
+  const region = REGION_BY_COUNTRY[market] ?? REGIONS[0]
+  const accounts = d.accounts.filter(
+    (a) => REGION_BY_COUNTRY[a.market_code] === region && !retailerDisabled(a.slug),
+  )
   const open = (slug: string, market: string, period: string) =>
     nav({ pathname: '/overview/account-assessment', search: `?retailer=${slug}&market=${market}&period=${period}` })
   return (
@@ -41,7 +42,7 @@ function View({ d }: { d: Data }) {
             <p className="muted account__route">{a.route} · {a.segment}</p>
             <div className="account__scores">
               {Object.entries(a.scores).map(([k, v]) => (
-                <span key={k}><b style={{ color: DIM_COLOR[k] }}>{k}</b>{sampleLabel(a.slug, k, v)}</span>
+                <span key={k}><b style={{ color: DIM_INK[k] }}>{k}</b>{sampleLabel(a.slug, k, v)}</span>
               ))}
             </div>
             <div className="account__foot">

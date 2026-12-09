@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { API_BASE, apiUrl } from "./apiBase";
+import { DEFAULT_ALLOWED_RULES, isEmailAllowedByPatterns } from "./authConfig";
 
 /**
  * Who is signed in. There is no sign-in page; the API says which mode it runs in
@@ -43,6 +44,8 @@ type Status =
 const DEV_KEY = "retail-ai:dev-email";
 let config: AuthConfig | null = null;
 let devEmail: string | null = null;
+/** The Microsoft user from /.auth/me: the header shows this name and email. */
+let ssoUser: { email: string; name: string } | null = null;
 
 function readDev(): string | null {
   try {
@@ -101,19 +104,65 @@ async function readAuthMe(
   const name = claim(
     "name",
     "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name",
+    "name_claim",
+    "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname",
   );
-  return { email, name };
+  return { email: email.toLowerCase().trim(), name: name.trim() };
+}
+
+/** App Service sign-in in front of the whole API (unauthenticated requests get 401). */
+const MICROSOFT_CONFIG: AuthConfig = {
+  mode: "microsoft",
+  me_url: "/.auth/me",
+  login_url: "/.auth/login/aad",
+  logout_url: "/.auth/logout",
+  ready: true,
+  allowed_domains: [],
+};
+
+// Remember when we last sent the browser to Microsoft, so a sign-in that does not stick
+// (e.g. the browser blocks the API's cookie) shows an error instead of looping forever
+const SSO_KEY = "retail-ai:sso-redirect-at";
+function markRedirect(at: number | null) {
+  try {
+    if (at) sessionStorage.setItem(SSO_KEY, String(at));
+    else sessionStorage.removeItem(SSO_KEY);
+  } catch {
+    /* storage blocked */
+  }
+}
+function justRedirected(): boolean {
+  try {
+    const at = Number(sessionStorage.getItem(SSO_KEY) || 0);
+    return at > 0 && Date.now() - at < 2 * 60 * 1000;
+  } catch {
+    return false;
+  }
+}
+const SIGN_IN_DID_NOT_STICK =
+  "You signed in with Microsoft, but the browser did not keep the sign-in for the API. " +
+  "Allow third-party cookies for azurewebsites.net (or use the same site for the app and the API), then try again";
+
+/**
+ * Where Microsoft sign-in should come back to, as a path on the API's site. When the app and the
+ * API are on different sites, App Service will not send people to the app's address directly
+ * (it stops on its "/.auth/login/done" page), so sign-in returns to the API's /api/auth/return,
+ * which forwards to the app.
+ */
+function afterSignIn(appUrl: string): string {
+  return API_BASE ? `/api/auth/return?to=${encodeURIComponent(appUrl)}` : appUrl;
 }
 
 function toMicrosoft() {
   if (!config) return;
-  // Come back to this page afterwards (a full address when the API is on another site)
+  markRedirect(Date.now());
+  // Come back to this page afterwards
   const back =
     (API_BASE ? window.location.origin : "") +
     window.location.pathname +
     window.location.search;
   window.location.assign(
-    `${apiUrl(config.login_url)}?post_login_redirect_uri=${encodeURIComponent(back)}`,
+    `${apiUrl(config.login_url)}?post_login_redirect_uri=${encodeURIComponent(afterSignIn(back))}`,
   );
 }
 
@@ -150,8 +199,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     try {
       const m = await fetchMe();
-      setMe(m);
+      // Microsoft sign-in: show the person's own name and email; the role still comes from the API
+      setMe(
+        ssoUser
+          ? {
+              ...m,
+              email: ssoUser.email || m.email,
+              name:
+                ssoUser.name || m.name || (ssoUser.email || m.email).split("@")[0],
+            }
+          : m,
+      );
       setError(null);
+      markRedirect(null);
       setStatus("signedIn");
     } catch (e) {
       const st = (e as { status?: number }).status;
@@ -165,9 +225,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let alive = true;
     (async () => {
       try {
-        const res = await fetch(apiUrl("/api/auth/config"), {
-          credentials: "include",
-        });
+        let res: Response;
+        try {
+          res = await fetch(apiUrl("/api/auth/config"), {
+            credentials: "include",
+          });
+        } catch (err) {
+          // On another site, the API's sign-in can answer "go to Microsoft" (a redirect), which
+          // the browser blocks inside a fetch. Treat that as "not signed in" and go to Microsoft;
+          // if we have only just come back from there, the API is really down: show the error.
+          if (!API_BASE || justRedirected()) throw err;
+          config = MICROSOFT_CONFIG;
+          setCfg(config);
+          setStatus("redirecting");
+          toMicrosoft();
+          return;
+        }
+        if (!alive) return;
+        // 401 here means App Service sign-in guards the whole API and nobody is signed in yet:
+        // go straight to Microsoft (no intro, no error screen)
+        if (res.status === 401) {
+          config = MICROSOFT_CONFIG;
+          setCfg(config);
+          if (justRedirected()) throw new Error(SIGN_IN_DID_NOT_STICK);
+          setStatus("redirecting");
+          toMicrosoft();
+          return;
+        }
         if (!res.ok) throw new Error(`The API answered ${res.status}`);
         config = (await res.json()) as AuthConfig;
         if (!alive) return;
@@ -179,12 +263,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             );
           const who = await readAuthMe(config.me_url);
           if (!alive) return;
-          // Nobody signed in: go straight to Microsoft, then come back to this page
-          if (!who) {
+          // Nobody signed in (or no email claim): go straight to Microsoft, then come back to this page
+          const email = (who?.email ?? "").toLowerCase().trim();
+          if (!email) {
+            if (justRedirected()) throw new Error(SIGN_IN_DID_NOT_STICK);
             setStatus("redirecting");
             toMicrosoft();
             return;
           }
+          // Only the listed people (and admins) get in
+          if (!isEmailAllowedByPatterns(email, DEFAULT_ALLOWED_RULES)) {
+            setMe(null);
+            setError(`ACCESS DENIED: "${email}" is not authorized.`);
+            setStatus("denied");
+            return;
+          }
+          ssoUser = { email, name: who?.name ?? "" };
         } else if (config.mode === "dev") {
           devEmail = readDev();
           if (!devEmail) {
@@ -202,6 +296,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const onExpired = () => {
       // Microsoft session ended: go straight back through Microsoft sign-in
       if (config?.mode === "microsoft") {
+        if (justRedirected()) {
+          setMe(null);
+          setError(SIGN_IN_DID_NOT_STICK);
+          setStatus("error");
+          return;
+        }
         setStatus("redirecting");
         toMicrosoft();
         return;
@@ -224,9 +324,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     resetIntro();
     if (config?.mode === "microsoft") {
-      // App Service ends the Microsoft session, then returns to the start page
+      // App Service ends the session, then goes straight to Microsoft sign-in (with the account
+      // picker), which brings the person back to this app's start page. The logout redirect is a
+      // path on the API's own site, which App Service always allows, so nobody lands on the API.
+      markRedirect(null);
+      const start = `${window.location.origin}/`;
+      const signInAgain = `${config.login_url}?prompt=select_account&post_login_redirect_uri=${encodeURIComponent(afterSignIn(start))}`;
       window.location.assign(
-        `${apiUrl(config.logout_url)}?post_logout_redirect_uri=${encodeURIComponent(API_BASE ? `${window.location.origin}/` : "/")}`,
+        `${apiUrl(config.logout_url)}?post_logout_redirect_uri=${encodeURIComponent(signInAgain)}`,
       );
       return;
     }

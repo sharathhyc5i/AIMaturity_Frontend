@@ -7,7 +7,7 @@ import { Query } from '../../components/Query'
 import { DemoNotice, PageHeader, Panel, Tabs } from '../../components/ui'
 import { send, useMeta, useScoped, type Info } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
-import { DIM_COLOR, fmtPeriod } from '../../lib/constants'
+import { DIM_COLOR, DIM_INK, fmtPeriod } from '../../lib/constants'
 import { useFilters } from '../../lib/filters'
 import { Delta } from './CompetitorComparison'
 
@@ -79,7 +79,7 @@ function View({ d }: { d: Data }) {
                     const p = prev?.scores.find((x) => x.dimension === s.dimension)
                     return (
                       <tr key={s.dimension}>
-                        <th scope="row"><span className="dimcode" style={{ color: DIM_COLOR[s.dimension] }}>{s.dimension}</span>{name(s.dimension)}</th>
+                        <th scope="row"><span className="dimcode" style={{ color: DIM_INK[s.dimension] }}>{s.dimension}</span>{name(s.dimension)}</th>
                         <td><b>{s.label.replace(/^L(?=\d)/, "")}</b>{p && (p.level !== s.level || p.label.includes('H') !== s.label.includes('H')) && <span className="pill pill--amber" style={{ marginLeft: 8 }}>changed</span>}</td>
                         {prev && <td className="muted">{p?.label ?? '—'}</td>}
                         <td><span className="pips">{Array.from({ length: top }, (_, i) => <i key={i} className={i < s.level ? 'on' : ''} style={i < s.level ? { background: DIM_COLOR[s.dimension] } : undefined} />)}</span></td>
@@ -127,7 +127,7 @@ function View({ d }: { d: Data }) {
               <tbody>
                 {dims.map((x) => (
                   <tr key={x}>
-                    <th scope="row"><span className="dimcode" style={{ color: DIM_COLOR[x] }}>{x}</span>{name(x)}</th>
+                    <th scope="row"><span className="dimcode" style={{ color: DIM_INK[x] }}>{x}</span>{name(x)}</th>
                     <td className="num">{fromRow.scores[x]?.label ?? '—'}</td>
                     <td className="num">{toRow.scores[x]?.label ?? '—'}</td>
                     <td className="num"><Delta v={(toRow.scores[x]?.value ?? 0) - (fromRow.scores[x]?.value ?? 0)} digits={2} /></td>
@@ -141,7 +141,7 @@ function View({ d }: { d: Data }) {
         <Panel pad={false} title="Every month">
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Month</th>{dims.map((x) => <th key={x} className="num"><span style={{ color: DIM_COLOR[x] }}>{x}</span></th>)}<th className="num">Answered</th></tr></thead>
+              <thead><tr><th>Month</th>{dims.map((x) => <th key={x} className="num"><span style={{ color: DIM_INK[x] }}>{x}</span></th>)}<th className="num">Answered</th></tr></thead>
               <tbody>
                 {[...months].reverse().map((m) => (
                   <tr key={m.period} className={m.period === period ? 'is-current-row' : ''}>

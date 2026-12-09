@@ -1,5 +1,5 @@
 /* =========================================================
-   Retail AI Readiness — design tokens and base styles
+   AI Commerce Readiness — design tokens and base styles
    Type: Segoe UI Variable (Fluent 2 type ramp). Colour: Fluent
    brand blue with one hue per dimension; status hues validated
    for colour-vision deficiency and always paired with a label.
@@ -36,19 +36,22 @@
   --t-large: 40px/52px;
   --t-display: 68px/92px;
 
-  /* Neutrals */
+  /* All colours below are Fluent 2 global tokens (@fluentui/tokens), light theme.
+     Fills use the soft tints (tint20–tint60); text uses the shades so it keeps 4.5:1 contrast. */
+
+  /* Neutrals: Foreground 1/2/3/4, Stroke 2/1, Background 1/2/3 (grey 14/26/38/44, 88/82, 100/98/96) */
   --ink: #242424;
   --ink-2: #424242;
   --muted: #616161;
-  --subtle: #8a8886;
-  --line: #e3e6ea;
-  --line-strong: #d1d5db;
+  --subtle: #707070;
+  --line: #e0e0e0;
+  --line-strong: #d1d1d1;
   --surface: rgba(255, 255, 255, 0.84);
   --surface-solid: #ffffff;
-  --surface-2: #f6f8fb;
-  --surface-hover: #f0f4f9;
+  --surface-2: #fafafa;
+  --surface-hover: #f5f5f5;
 
-  /* Brand */
+  /* Brand: communication blue 80 / 70 / 40 / 160 / 150 */
   --brand: #0f6cbd;
   --brand-hover: #115ea3;
   --brand-press: #0c3b5e;
@@ -56,18 +59,23 @@
   --brand-tint-2: #cfe4fa;
   --focus: #0f6cbd;
 
-  /* Dimension hues */
-  --d1: #68c0a9;
-  --d2: #3586ab;
-  --d3: #8374b5;
-  --d4: #c864a6;
+  /* Dimension hues (shared colours, tint30): teal, blue, lavender, berry */
+  --d1: #4cb4b7;
+  --d2: #5caae5;
+  --d3: #a79cf1;
+  --d4: #da7ed0;
 
-  --warn: #8a5a00;
-  --warn-tint: #fdf3dc;
+  /* Status: warning (marigold shade30 / tint50), danger (cranberry shade10 / tint60),
+     success (green shade10 / tint60) */
+  --warn: #835b00;
+  --warn-tint: #fcefd3;
   --danger: #b10e1c;
-  --danger-tint: #fde7e9;
+  --danger-tint: #fdf3f4;
   --ok: #0e700e;
-  --ok-tint: #e7f4e4;
+  --ok-tint: #f1faf1;
+  /* Needs Optimization (dark orange shade20 / tint60), as in RATINGS */
+  --needs-ink: #a62d01;
+  --needs-tint: #fdf6f3;
 
   /* Elevation (Fluent shadow 2/4/8/16/28) */
   --sh-2: 0 0 2px rgba(0, 0, 0, .10), 0 1px 2px rgba(0, 0, 0, .12);
@@ -92,6 +100,10 @@
 *,
 *::before,
 *::after { box-sizing: border-box; }
+
+/* Text in a dimension's colour: the soft fill hue (--dc) darkened, so codes and labels keep
+   4.5:1 contrast on white while bars, dots and lines stay light. Same rule as DIM_INK in constants.ts. */
+* { --dk: color-mix(in oklab, var(--dc, #616161) 58%, black); }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 

@@ -233,7 +233,7 @@ const FONT = "Segoe UI";
 export async function downloadExcel(x: ExcelInput, filename: string) {
   const { default: ExcelJS } = await import("exceljs");
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Retail AI readiness";
+  wb.creator = "AI Commerce Readiness";
   wb.created = new Date();
   const all = [x.left, ...x.right];
   const LV = '"L"0.00';
@@ -471,7 +471,7 @@ export async function downloadExcel(x: ExcelInput, filename: string) {
 }
 
 /** Save a workbook as `<filename>.xlsx` in the browser. */
-async function saveWorkbook(wb: import("exceljs").Workbook, filename: string) {
+export async function saveWorkbook(wb: import("exceljs").Workbook, filename: string) {
   const buf = await wb.xlsx.writeBuffer();
   const url = URL.createObjectURL(
     new Blob([buf], {
@@ -504,8 +504,20 @@ export async function downloadQuestionsExcel(
 ) {
   const { default: ExcelJS } = await import("exceljs");
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Retail AI readiness";
+  wb.creator = "AI Commerce Readiness";
   wb.created = new Date();
+  addQuestionsSheet(wb, rows, info, dimName, sourcesOf);
+  await saveWorkbook(wb, filename);
+}
+
+/** Add a "Questions" sheet to a workbook: one row per question with its score, rating, lens and sources. */
+export function addQuestionsSheet(
+  wb: import("exceljs").Workbook,
+  rows: QRow[],
+  info: Info,
+  dimName: (code: string) => string,
+  sourcesOf?: (qid: string) => QuestionSources,
+) {
   const ws = wb.addWorksheet("Questions");
   // One line per source (S1, S2, …) and evidence note (EV1, …); "N/A" when there are none
   const sourceText = (r: QRow) => {
@@ -558,6 +570,4 @@ export async function downloadQuestionsExcel(
   });
   ws.views = [{ state: "frozen", ySplit: head, xSplit: 1 }];
   ws.autoFilter = { from: { row: head, column: 1 }, to: { row: head, column: cols.length } };
-
-  await saveWorkbook(wb, filename);
 }

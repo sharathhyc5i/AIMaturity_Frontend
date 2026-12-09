@@ -6,7 +6,7 @@ import {
 import { useDeferredValue, useMemo, useState } from "react";
 import { useMeta, type QRow } from "../lib/api";
 import type { QuestionSources } from "../lib/sampleSources";
-import { DIM_COLOR, RATINGS, RATING_OF } from "../lib/constants";
+import { DIM_INK, RATINGS, RATING_OF } from "../lib/constants";
 import { DimTag, Drawer, Lvl, Sources, StatusChip } from "./ui";
 
 const PAGE = 40;
@@ -119,8 +119,11 @@ export function QuestionTable({
   hideFinding = false,
   showRetailer = false,
   hideLens = false,
+  hideScore = false,
 }: {
   rows: QRow[];
+  /** Leave out the Score column */
+  hideScore?: boolean;
   showStatus?: boolean;
   initialStatus?: string;
   initialLens?: string;
@@ -263,7 +266,7 @@ export function QuestionTable({
                       {!hideDim && (
                         <td className="qt-dim">
                           <b
-                            style={{ color: DIM_COLOR[r.dimension] }}
+                            style={{ color: DIM_INK[r.dimension] }}
                             className="dimcode"
                           >
                             {r.dimension}
@@ -314,7 +317,7 @@ export function QuestionTable({
                     <th>Q-ID</th>
                     {showRetailer && <th>Retailer</th>}
                     <th>Question</th>
-                    <th className="num">Score</th>
+                    {!hideScore && <th className="num">Score</th>}
                     {!hideLens && <th>Lens</th>}
                     <th>Level</th>
                     {showStatus && (
@@ -357,9 +360,11 @@ export function QuestionTable({
                           </span>
                         )}
                       </td>
-                      <td className="num">
-                        {r.score != null ? r.score.toFixed(2) : r.status === "N/A" ? "N/A" : "—"}
-                      </td>
+                      {!hideScore && (
+                        <td className="num">
+                          {r.score != null ? r.score.toFixed(2) : r.status === "N/A" ? "N/A" : "—"}
+                        </td>
+                      )}
                       {!hideLens && (
                         <td>
                           <LensPill lens={r.lens} />

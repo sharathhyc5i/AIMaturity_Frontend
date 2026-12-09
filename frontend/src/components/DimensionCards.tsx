@@ -1,4 +1,4 @@
-import { DIM_COLOR, DIM_TINT } from "../lib/constants";
+import { COMING_SOON, DIM_COLOR, DIM_TINT } from "../lib/constants";
 import type { DimCode, Score } from "../lib/api";
 import { StackBar } from "./ui";
 
@@ -28,7 +28,33 @@ export function DimensionCards({
 }) {
   return (
     <div className="dimrows">
-      {dimensions.map((x) => (
+      {dimensions.map((x) =>
+        COMING_SOON.has(x.dimension) ? (
+          // Not scored yet: shown at 0.00, greyed out, empty bar, and not clickable
+          <div key={x.dimension} className="dimrow-cell">
+            <button
+              type="button"
+              className="dimrow is-soon"
+              disabled
+              title="Coming soon"
+              aria-label={`${x.dimension} ${name(x.dimension)}: coming soon`}
+              style={{
+                ["--dc" as string]: DIM_COLOR[x.dimension],
+                ["--dt" as string]: DIM_TINT[x.dimension],
+              }}
+            >
+              <span className="dimrow__head">
+                <b>{x.dimension}</b>
+                <span>{name(x.dimension)}</span>
+              </span>
+              <span className="dimrow__score">0.00</span>
+              <span className="dimrow__bar">
+                <StackBar counts={{}} height={8} />
+              </span>
+              <span className="dimrow__meta">Coming soon</span>
+            </button>
+          </div>
+        ) : (
         <div key={x.dimension} className="dimrow-cell">
           <button
             type="button"
@@ -53,7 +79,8 @@ export function DimensionCards({
             </span>
           </button>
         </div>
-      ))}
+        ),
+      )}
     </div>
   );
 }

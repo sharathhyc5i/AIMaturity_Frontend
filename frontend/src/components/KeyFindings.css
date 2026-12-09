@@ -1,0 +1,94 @@
+/* Key findings: full width under the dimension cards and the Insights panel */
+.kf {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 14px;
+  border-radius: var(--r-xl, 16px);
+  border: 1px solid #dbe7f3;
+  border-top: 3px solid var(--brand, #0f6cbd);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 30, 60, 0.06);
+  min-width: 0;
+}
+
+.kf__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kf__icon {
+  color: var(--brand, #0f6cbd);
+}
+
+.kf__title {
+  margin: 0;
+  font: 600 var(--t-subtitle, 16px) var(--font-display);
+  color: var(--ink);
+}
+
+.kf__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ebf3fc;
+  color: var(--brand, #0f6cbd);
+  font: 600 12px/20px var(--font);
+  text-align: center;
+}
+
+.kf__list {
+  margin: 0;
+  padding: 0 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Opened: all findings in a scrolling box */
+.kf__list.is-open {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+}
+
+.kf__list li {
+  font: var(--t-body, 14px) var(--font);
+  line-height: 20px;
+  color: var(--ink-2);
+}
+
+.kf__list li::marker {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.kf__more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  margin-left: 16px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--brand, #0f6cbd);
+  font: 600 13px/18px var(--font);
+  cursor: pointer;
+}
+
+.kf__more:hover {
+  background: #ebf3fc;
+}
+
+.kf__more svg {
+  transition: transform 0.2s ease;
+}
+
+.kf__more.is-open svg {
+  transform: rotate(180deg);
+}

@@ -3,9 +3,7 @@ import { Query } from '../../components/Query'
 import { QuestionTable } from '../../components/QuestionTable'
 import { PageHeader, Panel } from '../../components/ui'
 import { useGuide, useMeta, type QRow } from '../../lib/api'
-import { DIM_COLOR } from '../../lib/constants'
-import { dryRunQuestions, hasDryRun } from '../../lib/dryRun'
-import { useFilters } from '../../lib/filters'
+import { DIM_INK } from '../../lib/constants'
 
 interface Data {
   questions: Omit<QRow, 'status' | 'finding' | 'sources' | 'flags' | 'origin'>[]
@@ -20,12 +18,11 @@ export default function QuestionSet() {
 
 function View({ d }: { d: Data }) {
   const { data: meta } = useMeta()
-  const { retailer } = useFilters()
-  // The dry-run question set (191 questions); scores are the header retailer's, or Best Buy's
-  const rows: QRow[] = useMemo(() => {
-    const base = d.questions.map((q) => ({ ...q, status: 'N/A', finding: '', sources: [], flags: [], origin: null }) as QRow)
-    return dryRunQuestions(hasDryRun(retailer) ? retailer : 'best-buy', base)
-  }, [d, retailer])
+  // The active question set from the questionset table (the API); this page lists questions, not results
+  const rows: QRow[] = useMemo(
+    () => d.questions.map((q) => ({ ...q, status: 'N/A', finding: '', sources: [], flags: [], origin: null }) as QRow),
+    [d],
+  )
   const summary = useMemo(() => {
     const by: Record<string, number> = {}
     for (const r of rows) by[r.dimension] = (by[r.dimension] ?? 0) + 1
@@ -43,7 +40,7 @@ function View({ d }: { d: Data }) {
             <tbody>
               {summary.map((s) => (
                 <tr key={s.dimension}>
-                  <th scope="row"><span className="dimcode" style={{ color: DIM_COLOR[s.dimension] }}>{s.dimension}</span> {meta?.dimensions.find((x) => x.code === s.dimension)?.name}</th>
+                  <th scope="row"><span className="dimcode" style={{ color: DIM_INK[s.dimension] }}>{s.dimension}</span> {meta?.dimensions.find((x) => x.code === s.dimension)?.name}</th>
                   <td className="num"><b>{s.total}</b></td>
                 </tr>
               ))}
@@ -54,7 +51,7 @@ function View({ d }: { d: Data }) {
       </Panel>
 
       <Panel className="aa-row" title={`Question set · ${total}`} actions={null}>
-        <QuestionTable rows={rows} showStatus={false} fill={false} hideLens />
+        <QuestionTable rows={rows} showStatus={false} fill={false} hideLens hideScore />
       </Panel>
     </>
   )

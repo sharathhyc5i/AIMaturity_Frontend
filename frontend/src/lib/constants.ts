@@ -1,5 +1,9 @@
 import type { DimCode, Status } from "./api";
 
+/** Dimensions not scored yet: their card shows 0.00 and "Coming soon", cannot be selected,
+ *  and is left out of the overall score. */
+export const COMING_SOON = new Set<DimCode>(["D4"]);
+
 export const STATUS_ORDER: Status[] = [
   "Yes",
   "Partial",
@@ -36,9 +40,10 @@ export const RATINGS: Rating[] = [
     id: "good",
     label: "Good",
     colorName: "Green",
-    color: "#107C10",
-    tint: "#E7F4E4",
-    ink: "#0B5A0B",
+    // Fluent 2 green: tint30 fill, tint60 background, shade20 text
+    color: "#54B054",
+    tint: "#F1FAF1",
+    ink: "#0C5E0C",
     meaning: "Meets AI-search best practice on the sample; no fix needed",
     maps: "Yes",
     scoring: "1",
@@ -48,9 +53,10 @@ export const RATINGS: Rating[] = [
     id: "okay",
     label: "Okay",
     colorName: "Yellow",
-    color: "#EAA300",
-    tint: "#FFF6D6",
-    ink: "#6B4F00",
+    // Fluent 2 marigold: tint30 fill, tint60 background, shade30 text
+    color: "#F2C661",
+    tint: "#FEFBF4",
+    ink: "#835B00",
     meaning: "Meets best practice, with minor gaps or on part of the sample",
     maps: "Partial",
     scoring: "0.5",
@@ -60,9 +66,10 @@ export const RATINGS: Rating[] = [
     id: "needs",
     label: "Needs Optimization",
     colorName: "Orange",
-    color: "#DA5B0B",
-    tint: "#FDEDE3",
-    ink: "#8A3707",
+    // Fluent 2 dark orange: tint30 fill, tint60 background, shade20 text
+    color: "#E9835E",
+    tint: "#FDF6F3",
+    ink: "#A62D01",
     meaning: "Doesn’t meet best practice, or a defect was found",
     maps: "No / Issue / Not disclosed",
     scoring: "0",
@@ -73,9 +80,10 @@ export const RATINGS: Rating[] = [
     id: "blocked",
     label: "Not assessed – access blocked",
     colorName: "Grey, hatched",
-    color: "#8A8886",
-    tint: "#F1F1F0",
-    ink: "#484644",
+    // Fluent 2 platinum: tint30 fill, tint60 background, shade20 text
+    color: "#A0ADB2",
+    tint: "#F8F9FA",
+    ink: "#505C60",
     hatched: true,
     meaning:
       "We tried but couldn’t measure because the site blocked our crawler",
@@ -87,7 +95,8 @@ export const RATINGS: Rating[] = [
     id: "pending",
     label: "Not yet checked",
     colorName: "Grey",
-    color: "#BDBDBD",
+    // Fluent 2 grey 78 / 96
+    color: "#C7C7C7",
     tint: "#F5F5F5",
     ink: "#616161",
     meaning: "Check is queued but hasn’t run yet",
@@ -156,14 +165,16 @@ export const STATUS_META: Record<
   }),
 );
 
-/** Dimension colours: this palette for D1–D4; other dimensions (Settings can add them) take their colour
- *  from the API, and unknown codes fall back to grey. */
-const FALLBACK = "#605E5C";
+/** Dimension colours: Fluent 2 shared colours at tint30 (teal, blue, lavender, berry), soft enough
+ *  for bars, dots and lines. Text in a dimension's colour uses DIM_INK, a darker shade of the same hue.
+ *  Other dimensions (Settings can add them) take their colour from the API; unknown codes fall back
+ *  to grey. */
+const FALLBACK = "#A0ADB2"; // platinum tint30
 const PALETTE: Record<string, string> = {
-  D1: "#68C0A9",
-  D2: "#3586AB",
-  D3: "#8374B5",
-  D4: "#C864A6",
+  D1: "#4CB4B7",
+  D2: "#5CAAE5",
+  D3: "#A79CF1",
+  D4: "#DA7ED0",
 };
 const colors: Record<string, string> = { ...PALETTE };
 const tint = (hex: string) => {
@@ -177,6 +188,11 @@ export const DIM_COLOR: Record<DimCode, string> = new Proxy(colors, {
 export const DIM_TINT: Record<DimCode, string> = new Proxy(
   {},
   { get: (_t, k: string) => tint(colors[k] ?? FALLBACK) },
+);
+/** A dimension's colour for text: its hue darkened so it reads at 4.5:1 on white (same rule as --dk). */
+export const DIM_INK: Record<DimCode, string> = new Proxy(
+  {},
+  { get: (_t, k: string) => `color-mix(in oklab, ${colors[k] ?? FALLBACK} 58%, black)` },
 );
 export function registerDimensions(dims: { code: string; color: string }[]) {
   dims.forEach((d) => {
@@ -229,12 +245,12 @@ export function fmtDate(iso: string) {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
-/** Vendor hues: fixed order from the validated categorical palette; colour follows the vendor, never its rank. */
+/** Vendor hues: Fluent 2 shared colours at tint20–tint30; colour follows the vendor, never its rank. */
 export const VENDOR_COLOR: Record<string, string> = {
-  Microsoft: "#2a78d6",
-  Apple: "#eb6834",
-  HP: "#1baf7a",
-  Lenovo: "#eda100",
-  Dell: "#e87ba4",
-  Samsung: "#6250d6",
+  Microsoft: "#3595de", // blue tint20
+  Apple: "#e9835e", // dark orange tint30
+  HP: "#2aa0a4", // teal tint20
+  Lenovo: "#efb839", // marigold tint20
+  Dell: "#ef85c8", // pink tint30
+  Samsung: "#9184ee", // lavender tint20
 };

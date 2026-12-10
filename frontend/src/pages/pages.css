@@ -31,6 +31,11 @@
   flex: 0 0 auto;
   margin: 0;
 }
+/* Export sits at the right end of the title row */
+.aa-top > .aa-export {
+  flex: none;
+  margin-left: auto;
+}
 .aa-top > .rnote {
   flex: 1 1 auto;
   min-width: 0;
@@ -127,13 +132,14 @@
 
 .hero__logo {
   display: block;
+  align-self: flex-start; /* keep the logo on the left edge, not centred in its column */
   /* The same box for every retailer's logo. Wide logos (Amazon) fill its width and boxy ones
      (Best Buy) its height, so both carry about the same weight. */
   width: 160px;
   max-width: 100%;
   height: 84px;
   margin-top: -5px;
-  margin-bottom: 6px;
+  margin-bottom: 14px; /* room for the enlarged JB Hi-Fi and Harvey Norman logos, so they do not run into the name */
   object-fit: contain;
   object-position: left center;
 }
@@ -198,7 +204,7 @@
 
 .dimscore__code {
   font: 700 var(--t-caption) var(--font);
-  color: var(--dc);
+  color: var(--dk);
 }
 
 .dimscore__name {
@@ -222,6 +228,19 @@
   font: var(--t-caption) var(--font);
   color: var(--ink-2);
   margin-bottom: 10px;
+}
+
+/* What the dimension measures: one short line between the stage and the level dots */
+.dimscore__about {
+  margin: 0 0 12px;
+  font: var(--t-caption) var(--font);
+  font-weight: 400;
+  line-height: 1.45;
+  /* Same ink as the Insights points */
+  color: var(--ink-2);
+}
+.dimscore__about:empty {
+  display: none;
 }
 
 .dimscore .ladder {
@@ -523,8 +542,11 @@
 }
 
 @media (min-width: 1400px) {
+  /* One equal column per card, in one row, however many dimensions are shown */
   .dimrows {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
   }
 }
 
@@ -549,6 +571,15 @@
   box-shadow: var(--sh-8);
 }
 
+/* A dimension not scored yet (coming soon): greyed out, no hover or click */
+.dimrow.is-soon,
+.dimrow.is-soon:hover {
+  cursor: not-allowed;
+  opacity: 0.55;
+  filter: grayscale(0.6);
+  box-shadow: var(--sh-4);
+}
+
 .dimrow.is-on {
   border-color: var(--dc);
   box-shadow:
@@ -565,7 +596,7 @@
 }
 
 .dimrow__head b {
-  color: var(--dc);
+  color: var(--dk);
   font: 700 var(--t-caption) var(--font);
 }
 
@@ -675,7 +706,7 @@
 }
 
 .qtree__code {
-  color: var(--dc);
+  color: var(--dk);
   font-weight: 700;
 }
 
@@ -803,6 +834,9 @@
   max-height: 280px;
   overflow-y: auto;
   padding-right: 8px;
+  /* Room above the first row for its hover tooltip. The negative margin keeps the layout unchanged. */
+  padding-top: 40px;
+  margin-top: -40px;
   scrollbar-width: thin;
 }
 
@@ -1281,7 +1315,7 @@
 
 .jscore__d {
   font: 700 var(--t-caption) var(--font);
-  color: var(--dc);
+  color: var(--dk);
 }
 
 .jscore__v {
@@ -1517,7 +1551,7 @@
 
 .queue__id {
   font: 700 14px var(--font-mono);
-  color: var(--dc);
+  color: var(--dk);
 }
 
 .queue__head .muted {
@@ -1799,7 +1833,7 @@
 
 .stop__code {
   font: 700 var(--t-caption) var(--font);
-  color: var(--dc);
+  color: var(--dk);
 }
 
 .stop__name {
@@ -2086,7 +2120,7 @@
 }
 
 .dim-ov b {
-  color: var(--dc);
+  color: var(--dk);
   font: 700 var(--t-caption) var(--font);
 }
 
@@ -2181,22 +2215,23 @@
 }
 
 /* ---------- Levels: the stage band, then five equal cards (stage blues as on the score card) ---------- */
-.step--crawl,
-.stages__band--crawl {
-  --stage: #4f97d8;
-  --stage-tint: #eef5fc;
+/* Fluent 2 communication blue: brand 100 / 80 / 60 with the 160 / 150 / 140 tints */
+.step--foundational,
+.stages__band--foundational {
+  --stage: #479ef5;
+  --stage-tint: #f5f9fe;
 }
 
-.step--walk,
-.stages__band--walk {
+.step--advanced,
+.stages__band--advanced {
   --stage: #0f6cbd;
-  --stage-tint: #e8f1fa;
+  --stage-tint: #ebf3fc;
 }
 
-.step--run,
-.stages__band--run {
-  --stage: #0f3e6e;
-  --stage-tint: #e6ecf3;
+.step--leading,
+.stages__band--leading {
+  --stage: #0f548c;
+  --stage-tint: #cfe4fa;
 }
 
 .stages {
@@ -2499,7 +2534,7 @@
 }
 
 .sim__levels b {
-  color: var(--dc);
+  color: var(--dk);
 }
 
 .slider__name {
@@ -2626,7 +2661,7 @@
 
 .sim__code {
   font: 700 var(--t-caption) var(--font);
-  color: var(--dc);
+  color: var(--dk);
 }
 
 .sim__val {
@@ -2833,6 +2868,16 @@
 .dimscore--click.is-on {
   background: color-mix(in srgb, var(--ds) 7%, #fff);
   border-color: var(--ds);
+}
+
+/* A dimension not scored yet: greyed out, no hover or click */
+.dimscore--soon,
+.dim-ov.dim-ov--soon,
+.tabs__tab.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  filter: grayscale(0.6);
+  user-select: none;
 }
 
 /* Questions page: scorecard button on each dimension card */
@@ -3227,7 +3272,7 @@
 
 .dm-level__n b {
   font-size: 16px;
-  color: var(--dc);
+  color: var(--dk);
 }
 
 .dm-level__n small {
@@ -3692,10 +3737,10 @@
   }
 }
 
-/* Account assessment: the Why panel is narrow on the left, Month on month wide on the right */
+/* Account assessment: Summary on the left and Month on month on the right, half each */
 @media (min-width: 760px) {
   .grid-2.grid-2--why {
-    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3780,6 +3825,17 @@
   justify-content: flex-end;
   font: 600 var(--t-body) var(--font);
   font-variant-numeric: tabular-nums;
+}
+
+/* A dimension still coming soon: greyed out, 0.00, no line */
+.mom__label.is-soon,
+.mom__val.is-soon {
+  opacity: 0.55;
+}
+
+.mom__label .mom__soon {
+  font: var(--t-caption) var(--font);
+  color: var(--muted);
 }
 
 .mom__plot {
@@ -4212,7 +4268,7 @@
 }
 
 .cmp-row:hover .cmp-row__name {
-  color: var(--dc);
+  color: var(--dk);
 }
 
 .cmp-row__val {
@@ -4792,34 +4848,128 @@
   max-width: 60ch;
 }
 
-/* How the score works, at the right of the hero heading */
-/* How the score works, always shown at the right of the hero heading */
+/* Account assessment hero: retailer, score card and the dimension cards (2 × 2) on the left;
+   how the score works and the insights on the right */
+.hero.hero--aa {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 1200px) {
+  .hero.hero--aa {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    /* Both columns run to the same bottom line: the dimension cards and the Insights panel
+       stretch to fill whatever height the taller column needs */
+    align-items: stretch;
+  }
+
+  .hero--aa .hero__dims.hero__dims--2x2 {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+
+  /* In a taller card the level dots stay at the bottom */
+  .hero--aa .hero__dims--2x2 .dimscore > :last-child {
+    margin-top: auto;
+  }
+
+  .hero--aa .aa-hero__side > .ins {
+    flex: 1;
+  }
+}
+
+.aa-hero__main,
+.aa-hero__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.aa-hero__main {
+  gap: 20px;
+}
+
+.hero__dims.hero__dims--2x2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* How the score works: a box at the top of the right column, folded by default */
 .hero__how {
+  padding: 12px 14px;
+  border-radius: var(--r-xl, 16px);
+  border: 1px solid #dbe7f3;
+  background: #fff;
   font: var(--t-caption) var(--font);
   color: var(--ink-2);
+  /* Opened, the explanation drops down over the Insights panel instead of pushing it down */
+  position: relative;
+  z-index: 5;
+}
+
+.hero__how.is-open {
+  border-bottom-color: transparent;
+  border-radius: var(--r-xl, 16px) var(--r-xl, 16px) 0 0;
+  /* Opened: solid white, so Insights does not show through */
+  background: #fff;
 }
 
 .hero__how h3 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 8px;
+  margin: 0;
   font: 600 var(--t-body) var(--font);
   color: var(--ink);
 }
 
-.hero__how h3 svg {
+.hero__how-body {
+  position: absolute;
+  top: 100%;
+  left: -1px;
+  right: -1px;
+  padding: 4px 14px 14px;
+  border: 1px solid #dbe7f3;
+  border-top: 0;
+  border-radius: 0 0 var(--r-xl, 16px) var(--r-xl, 16px);
+  background: #fff;
+  /* Shadow below only: a shadow that spreads upward tints the heading and text grey */
+  box-shadow: 0 14px 16px -10px rgba(15, 30, 60, 0.16);
+}
+
+.hero__how-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hero__how-toggle svg {
   flex: none;
   color: var(--brand);
+}
+
+.hero__how-toggle .hero__how-chev {
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.18s;
+}
+
+.hero__how.is-open .hero__how-chev {
+  transform: rotate(180deg);
 }
 
 /* The text starts under the "H" of the heading (past the 16px icon and 6px gap), smaller and grey */
 .hero__how p {
   margin: 0;
   padding-left: 22px;
-  font-size: 11px;
-  line-height: 15px;
-  color: #98a0a6;
+  font-size: 12px; /* Fluent caption 1 */
+  line-height: 16px;
+  color: var(--muted, #616161);
 }
 
 .hero__how p + p {
@@ -4832,14 +4982,6 @@
     justify-content: flex-start;
     align-items: flex-end;
     gap: 24px;
-  }
-
-  /* The explainer gives up room before the score card does, so the card stays short */
-  .hero__how {
-    flex: 0 3 360px;
-    min-width: 260px;
-    margin-left: auto;
-    align-self: flex-start;
   }
 
   /* The AI Maturity Score card takes the room between the retailer and the explainer */
@@ -5054,7 +5196,9 @@
 /* Tabs: a segmented switcher that wraps to a grid on small screens */
 .cmpx__tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* One equal column per tab, however many are shown */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 4px;
   margin: 0 24px;
   padding: 4px;
@@ -5585,6 +5729,19 @@
   opacity: 0.6;
 }
 
+/* A dimension not scored yet (coming soon): greyed out, no hover */
+.erow.is-soon {
+  cursor: not-allowed;
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+.erow.is-soon:hover {
+  background: transparent;
+}
+.erow.is-soon:hover .erow__name {
+  color: inherit;
+}
+
 .erow__code {
   grid-area: code;
   display: grid;
@@ -5593,7 +5750,7 @@
   height: 24px;
   border-radius: 4px;
   background: var(--dt);
-  color: var(--dc);
+  color: var(--dk);
   font: 600 12px/16px var(--font);
 }
 
@@ -5609,7 +5766,7 @@
 }
 
 .erow:hover .erow__name {
-  color: var(--dc);
+  color: var(--dk);
 }
 
 .erow__val {

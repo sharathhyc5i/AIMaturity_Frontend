@@ -1,15 +1,15 @@
-/* AI Maturity Score card in the Account assessment hero: figure and stage pill, the score, and the
-   Run / Walk / Crawl key. Stages use three blues, darkest for Run. */
+/* AI Maturity Score card in the Account assessment hero: stage pill, the score, and the
+   Leading / Advanced / Foundational key. Stages use three blues, darkest for Leading. */
 .overall {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "left title stages"
+    "title title title"
     "left value stages"
-    "left note stages";
+    "note note note";
   align-items: center;
-  gap: 4px 20px;
-  padding: 16px 20px;
+  gap: 4px 14px;
+  padding: 16px 18px;
   border-radius: var(--r-xl, 16px);
   border: 1px solid #dbe7f3;
   background: linear-gradient(180deg, #fbfdff, #f2f7fc);
@@ -68,8 +68,7 @@
 .overall__note {
   grid-area: note;
   margin: 0;
-  max-width: 34ch;
-  justify-self: center;
+  justify-self: stretch;
   font: var(--t-caption) var(--font);
   color: var(--muted);
   text-align: center;
@@ -83,16 +82,18 @@
   font: 600 var(--t-body) var(--font);
   line-height: 20px;
   text-align: center;
+  border: 1px solid var(--pill-line);
   background: var(--pill);
-  color: #fff;
+  color: var(--pill-ink);
 }
 
-.overall__pill--run { --pill: #0f3e6e; }
-.overall__pill--walk { --pill: #0f6cbd; }
-/* A shade deeper than the Crawl blue so white text stays readable (about 4.5:1) */
-.overall__pill--crawl { --pill: #2b7bc6; }
+/* Fluent 2 tinted badges on the communication-blue ramp: a light fill with dark text,
+   deepest for Leading (brand 150/140/160 fills, brand 40/60/70 text) */
+.overall__pill--leading { --pill: #cfe4fa; --pill-line: #96c6fa; --pill-ink: #0c3b5e; }
+.overall__pill--advanced { --pill: #ebf3fc; --pill-line: #b4d6fa; --pill-ink: #0f548c; }
+.overall__pill--foundational { --pill: #fff; --pill-line: #cfe4fa; --pill-ink: #115ea3; }
 
-/* Narrow: title across the top, figure and score side by side, the key underneath */
+/* Narrow: title across the top, stage pill and score side by side, the key underneath */
 @media (max-width: 1180px) {
   .overall {
     grid-template-columns: auto minmax(0, 1fr);
@@ -109,77 +110,6 @@
     gap: 8px 16px;
   }
 }
-.overall-fig {
-  overflow: visible;
-  stroke: var(--band, #0e700e);
-  stroke-width: 5;
-  stroke-linecap: round;
-  fill: none;
-}
-.overall-fig__head {
-  fill: var(--band, #0e700e);
-  stroke: none;
-}
-.overall-fig__ground {
-  stroke: var(--line, #d6d6d6);
-  stroke-width: 3;
-}
-.overall-fig__frame {
-  transform-box: view-box;
-  transform-origin: 60px 50px;
-}
-.overall-fig__limb {
-  transform-box: view-box;
-}
-
-/* Stage motion. Limb a and limb b swing in opposite phase; --amp is the swing angle. */
-@keyframes overall-swing {
-  0%, 100% { transform: rotate(calc(var(--amp) * -1)); }
-  50% { transform: rotate(var(--amp)); }
-}
-/* Uses the separate translate property so it does not replace the frame's rotate */
-@keyframes overall-bob {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -3px; }
-}
-
-/* Crawl: on hands and knees, small slow steps with a gentle rock */
-.overall-fig--crawl {
-  stroke-linejoin: round;
-}
-.overall-fig--crawl .overall-fig__frame {
-  animation: overall-bob 1.6s ease-in-out infinite;
-}
-.overall-fig--crawl .overall-fig__limb {
-  --amp: 14deg;
-  animation: overall-swing 1.6s ease-in-out infinite;
-}
-.overall-fig--crawl .overall-fig__limb--b {
-  animation-delay: -0.8s;
-}
-
-/* Walk: upright, steady pace */
-.overall-fig--walk .overall-fig__limb {
-  --amp: 28deg;
-  animation: overall-swing 1s ease-in-out infinite;
-}
-.overall-fig--walk .overall-fig__limb--b {
-  animation-delay: -0.5s;
-}
-
-/* Run: leaning forward, quick strides and a bounce */
-.overall-fig--run .overall-fig__frame {
-  transform: rotate(12deg);
-  animation: overall-bob 0.45s ease-in-out infinite;
-}
-.overall-fig--run .overall-fig__limb {
-  --amp: 50deg;
-  animation: overall-swing 0.45s ease-in-out infinite;
-}
-.overall-fig--run .overall-fig__limb--b {
-  animation-delay: -0.225s;
-}
-
 .overall__value {
   grid-area: value;
   align-self: start;
@@ -191,7 +121,7 @@
   white-space: nowrap;
 }
 
-/* Run, Walk and Crawl with the levels each covers; the current stage stands out */
+/* Leading, Advanced and Foundational with the levels each covers; the current stage stands out */
 .overall__stages {
   display: flex;
   flex-direction: column;
@@ -206,30 +136,38 @@
 /* Each stage as an outlined pill: its name and the score range it covers */
 .overall__range {
   display: grid;
-  grid-template-columns: 48px auto;
+  grid-template-columns: max-content auto;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
-  padding: 3px 12px;
+  padding: 2px 9px;
+  white-space: nowrap;
   border-radius: 999px;
-  border: 2px solid var(--range);
+  border: 1px solid var(--range);
   background: #fff;
-  color: var(--range);
+  color: var(--range-ink);
 }
 
 .overall__range b {
-  font: 600 var(--t-body2) var(--font);
+  font: 600 var(--t-body) var(--font);
 }
 
 .overall__range span {
-  font: var(--t-body) var(--font);
+  justify-self: end;
+  font: var(--t-caption) var(--font);
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--range) 80%, #fff);
+  color: var(--muted);
 }
 
-/* Each stage always shows in its own colour, on a white pill: Run navy, Walk blue, Crawl light blue */
-.overall__range--run { --range: #0a354f; }
-.overall__range--walk { --range: #0b62b2; }
-.overall__range--crawl { --range: #76aae3; }
+/* The current stage stands out with its tinted fill */
+.overall__range.is-on {
+  background: var(--range-tint);
+}
+
+/* Each stage on the Fluent 2 communication-blue ramp: outline brand 60/100/130, text brand 40/60/70 */
+.overall__range--leading { --range: #0f548c; --range-ink: #0c3b5e; --range-tint: #cfe4fa; }
+.overall__range--advanced { --range: #479ef5; --range-ink: #0f548c; --range-tint: #ebf3fc; }
+.overall__range--foundational { --range: #96c6fa; --range-ink: #115ea3; --range-tint: #f5f9fe; }
 
 /* Inside the Account assessment hero */
 .hero__read .overall {
@@ -237,7 +175,7 @@
 }
 
 /* Stage colours for the figure (and the Scoring simulator's overall line): the three blues */
-.overall--crawl { --band: #3d8bd3; }
-.overall--walk { --band: #0f6cbd; }
-.overall--run { --band: #0f3e6e; }
+.overall--foundational { --band: #479ef5; }
+.overall--advanced { --band: #0f6cbd; }
+.overall--leading { --band: #0f548c; }
 

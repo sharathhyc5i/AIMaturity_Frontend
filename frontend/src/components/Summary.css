@@ -1,0 +1,167 @@
+/* Account assessment Summary: executive summary, then each dimension behind the score */
+.sum {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sum__exec {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand, #0f6cbd) 6%, #fff);
+  font: var(--t-body, 14px) var(--font);
+  line-height: 21px;
+  color: var(--ink-2);
+}
+
+.sum__exec p {
+  margin: 0;
+}
+
+.sum__exec b {
+  color: var(--ink);
+}
+
+.sum__note {
+  margin-top: 6px !important;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--muted);
+}
+
+.sum__h {
+  margin: 0;
+  font: 600 var(--t-body, 14px) var(--font);
+  color: var(--ink);
+}
+
+.sum__dims {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sum__dim {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #e6e6e6);
+  border-left: 3px solid var(--dc);
+  background: #fff;
+}
+
+/* The heading row opens and closes the dimension's details */
+.sum__dim-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sum__dim.is-open .sum__dim-head {
+  margin-bottom: 4px;
+}
+
+.sum__chev {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.18s;
+}
+
+.sum__dim.is-open .sum__chev {
+  transform: rotate(180deg);
+}
+
+.sum__code {
+  font: 700 var(--t-caption, 12px) var(--font);
+  color: var(--dk);
+}
+
+.sum__name {
+  min-width: 0;
+  font: 600 var(--t-body, 14px) var(--font);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sum__tag {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 999px;
+  font: 600 11px/18px var(--font);
+}
+
+.sum__tag--highest {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+
+.sum__tag--lowest {
+  background: var(--needs-tint);
+  color: var(--needs-ink);
+}
+
+.sum__score {
+  margin-left: auto;
+  flex: none;
+  font: 600 var(--t-body, 14px) var(--font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sum__score small {
+  margin-left: 2px;
+  font: var(--t-caption, 12px) var(--font);
+  color: var(--muted);
+}
+
+.sum__desc {
+  margin: 4px 0 6px;
+  font: var(--t-caption, 12px) var(--font);
+  line-height: 17px;
+  color: var(--muted);
+}
+
+.sum__line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 2px 0 0;
+  font: var(--t-caption, 12px) var(--font);
+  line-height: 17px;
+  color: var(--ink-2);
+}
+
+.sum__line svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.sum__line--pos svg { color: var(--ok); }
+.sum__line--neg svg { color: var(--needs-ink); }
+
+/* A dimension row while loading: code, name and score as shimmering bars */
+.sum__dim--sk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-left-color: var(--line, #e0e0e0);
+}
+
+.sum__muted {
+  margin: 0;
+  font: var(--t-caption, 12px) var(--font);
+  color: var(--muted);
+}

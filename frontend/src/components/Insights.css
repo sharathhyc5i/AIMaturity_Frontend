@@ -1,0 +1,162 @@
+/* Insights panel beside the Account assessment hero: overview, strengths, opportunities, next actions.
+   --dc is the picked dimension's colour; overall uses the brand blue. */
+.ins {
+  --ins-accent: var(--dc, var(--brand, #0f6cbd));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  border-radius: var(--r-xl, 16px);
+  border: 1px solid #dbe7f3;
+  border-top: 3px solid var(--ins-accent);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 30, 60, 0.06);
+  min-width: 0;
+}
+
+.ins__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ins__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  color: var(--ins-accent);
+}
+
+.ins__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.ins__kicker {
+  margin: 0;
+  font: 600 11px/14px var(--font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ins__title {
+  margin: 2px 0 0;
+  font: 600 var(--t-subtitle, 16px) var(--font-display);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ins__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--line, #e0e0e0);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-2);
+  font: 600 var(--t-caption, 12px) var(--font);
+  cursor: pointer;
+}
+
+.ins__back:hover {
+  border-color: var(--ins-accent);
+  color: var(--ins-accent);
+}
+
+/* The two-line overview */
+.ins__overview {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ins-accent) 6%, #fff);
+  font: var(--t-body, 14px) var(--font);
+  line-height: 20px;
+  color: var(--ink-2);
+}
+
+.ins__overview p {
+  margin: 0;
+}
+
+.ins__overview p + p {
+  margin-top: 4px;
+}
+
+.ins__block h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font: 600 var(--t-body, 14px) var(--font);
+}
+
+/* The same colours as the Good and Needs Optimization ratings (Fluent 2 green / dark orange text) */
+.ins__block--good h4 { color: var(--ok); }
+.ins__block--gap h4 { color: var(--needs-ink); }
+.ins__block--next h4 { color: var(--brand, #0f6cbd); }
+
+.ins__block ul {
+  margin: 0;
+  padding: 0 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ins__block li {
+  font: var(--t-body, 14px) var(--font);
+  line-height: 19px;
+  color: var(--ink-2);
+}
+
+.ins__block ul li::marker {
+  color: var(--muted);
+}
+
+/* While loading: the same blocks and gaps as the loaded panel, with shimmering lines */
+.ins__shimmer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Flex columns, so the lines' margins add up as the text's line heights do */
+.ins__sk-list,
+.ins__sk-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.ins__sk-list--overview {
+  gap: 4px; /* as between the overview's two paragraphs */
+}
+
+.ins__sk-list--items {
+  gap: 6px; /* as between the bullets */
+  padding-left: 22px;
+}
+
+/* A bullet's line is 19px: a 12px bar with 3.5px above and below */
+.ins__sk-list--items .sk.sk-line {
+  margin: 3.5px 0;
+}
+
+/* The block heading: 20px line and 6px below it, as the h4 */
+.ins__shimmer .sk.ins__sk-head {
+  width: 46%;
+  height: 14px;
+  margin: 3px 0 9px;
+}
+
+.ins__muted {
+  margin: 0;
+  font: var(--t-caption, 12px) var(--font);
+  color: var(--muted);
+}

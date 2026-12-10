@@ -1,5 +1,5 @@
 import {
-  Board20Regular, BookQuestionMark20Regular, BuildingRetail20Regular, CalendarClock20Regular,
+  Board20Regular, BookQuestionMark20Regular, BuildingRetail20Regular,
   DataTrending20Regular, DocumentSearch20Regular,
   LayerDiagonal20Regular, ListBar20Regular, Map20Regular, People20Regular,
   TaskListLtr20Regular, TextBulletListSquareWarning20Regular, EyeOff20Regular, Trophy20Regular,
@@ -21,11 +21,12 @@ export const GUIDE_ITEMS: NavItem[] = [
   { path: '/guide/accounts', label: 'Account list', icon: BuildingRetail20Regular, blurb: 'Accounts, markets, routes and peer retailers.' },
   { path: '/guide/dm8-target', label: 'DM8 target', icon: Map20Regular, blurb: 'The eight target markets and their account entries.' },
   { path: '/guide/dimensions', label: 'Dimensions and definitions', icon: LayerDiagonal20Regular, blurb: 'What each dimension measures, level by level.' },
-  { path: '/guide/levels', label: 'Five levels and scoring decision', icon: People20Regular, blurb: 'Crawl, walk, run — and the rule that decides a score.' },
+  { path: '/guide/levels', label: 'Five levels and scoring decision', icon: People20Regular, blurb: 'Foundational, advanced, leading — and the rule that decides a score.' },
   { path: '/guide/scoring-framework', label: 'Levels scoring framework', icon: TextBulletListSquareWarning20Regular, blurb: 'Tests, thresholds and a live scoring simulator.' },
   // Hidden for now: uncomment to show Evidence quality again
   // { path: '/guide/evidence-quality', label: 'Evidence quality and missing information', icon: ShieldCheckmark20Regular, blurb: 'What every evidence record must carry.' },
-  { path: '/guide/freshness', label: 'Freshness policy', icon: CalendarClock20Regular, blurb: 'How old evidence can be before it is refreshed.' },
+  // Hidden for now: uncomment (and re-import CalendarClock20Regular) to show Freshness policy again
+  // { path: '/guide/freshness', label: 'Freshness policy', icon: CalendarClock20Regular, blurb: 'How old evidence can be before it is refreshed.' },
 ]
 
 export const NAV: NavSection[] = [
@@ -39,7 +40,7 @@ export const NAV: NavSection[] = [
       // Hidden for now: uncomment to show Questions outcome by dimension again
       // { path: '/overview/questions-by-dimension', label: 'Questions outcome by dimension', icon: ChartMultiple20Regular, blurb: 'Every question, its result and the evidence behind it.' },
       // The Guide pages are reached by the tabs on the Guide page itself
-      { path: '/guide/question-set', label: 'Guide', icon: BookQuestionMark20Regular, blurb: 'The question set, account list, dimensions, levels, scoring and freshness.' },
+      { path: '/guide/question-set', label: 'Guide', icon: BookQuestionMark20Regular, blurb: 'The question set, account list, dimensions, levels and scoring.' },
     ],
   },
 ]
@@ -66,10 +67,10 @@ export const ADMIN_NAV: NavSection = {
     { path: '/admin/settings', label: 'Settings', icon: Settings20Regular, blurb: 'Retailers, countries, dimensions, levels, scoring, freshness and evidence states.' },
   ],
 }
-/** Hidden for now: set to true to show the Admin section in the sidebar again. Its pages and routes are unchanged. */
+/** Hidden for now: set to true to show the whole Admin section. Admins see only Users until then. */
 export const SHOW_ADMIN = false
 if (SHOW_ADMIN) NAV.push(ADMIN_NAV)
-// While the full Admin section is hidden, admins still get Users (who has access, and their role)
+// Admins still get the Users page (who has access, and their role); the sidebar shows this section to admins only
 else NAV.push({ ...ADMIN_NAV, items: ADMIN_NAV.items.filter((i) => i.path === '/admin/users') })
 
 // Guide items come first so their own titles win over the Overview "Guide" link, which has the same path.

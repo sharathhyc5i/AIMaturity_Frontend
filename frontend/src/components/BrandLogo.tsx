@@ -26,6 +26,7 @@ const LOGOS: Record<string, string> = {
   yodobashi: "/Yodobashi.png",
   "jb-hi-fi": "/JB_HiFi.png",
   "ingram-micro": "/Ingram.png", // if available
+  "harvey-norman": "/HarveyNorman.png",
   amazon: "/amazon.png",
 };
 
@@ -127,7 +128,9 @@ export function BrandLogo({
                   height: 70,
                   objectFit: "contain",
                 }
-              : undefined
+              : id === "jb-hi-fi" || id === "harvey-norman"
+                ? { transform: "scale(1.12)", transformOrigin: "left center" } // scales the picture without changing the space it takes, so the score card keeps its height
+                : undefined
         }
         onError={() => setError(true)}
       />

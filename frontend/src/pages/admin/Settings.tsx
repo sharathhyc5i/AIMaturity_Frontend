@@ -1588,9 +1588,9 @@ function LevelRow({
               value={v.stage}
               onChange={(e) => setV({ ...v, stage: e.target.value })}
             >
-              <option>Crawl</option>
-              <option>Walk</option>
-              <option>Run</option>
+              <option>Foundational</option>
+              <option>Advanced</option>
+              <option>Leading</option>
             </select>
           </label>
         </div>
@@ -1675,7 +1675,7 @@ function Levels({ d, act, ask }: { d: Data; act: Act; ask: Ask }) {
   const [adding, setAdding] = useState(false);
   const [nl, setNl] = useState({
     name: "",
-    stage: "Run",
+    stage: "Leading",
     meaning: "",
     min_evidence: "",
   });
@@ -1783,7 +1783,7 @@ function Levels({ d, act, ask }: { d: Data; act: Act; ask: Ask }) {
                   setAdding(false);
                   setNl({
                     name: "",
-                    stage: "Run",
+                    stage: "Leading",
                     meaning: "",
                     min_evidence: "",
                   });
@@ -1814,9 +1814,9 @@ function Levels({ d, act, ask }: { d: Data; act: Act; ask: Ask }) {
                 value={nl.stage}
                 onChange={(e) => setNl({ ...nl, stage: e.target.value })}
               >
-                <option>Crawl</option>
-                <option>Walk</option>
-                <option>Run</option>
+                <option>Foundational</option>
+                <option>Advanced</option>
+                <option>Leading</option>
               </select>
             </label>
           </div>

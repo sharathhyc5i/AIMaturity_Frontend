@@ -3,7 +3,7 @@ import { bandOf } from '../../components/DimensionOverview'
 import { Query } from '../../components/Query'
 import { LevelDots, Loading, PageHeader, Panel } from '../../components/ui'
 import { useGuide, useMeta, useScoped, type DimCode, type QRow, type Score } from '../../lib/api'
-import { DIM_COLOR, RATING, fmtPeriod } from '../../lib/constants'
+import { COMING_SOON, DIM_COLOR, DIM_INK, RATING, fmtPeriod } from '../../lib/constants'
 import { dryRunQuestions, hasDryRun } from '../../lib/dryRun'
 import { useFilters } from '../../lib/filters'
 
@@ -25,7 +25,7 @@ function View({ d }: { d: Data }) {
       <Scoring />
       <div className="stack-y aa-row">
         {(meta?.dimensions.map((x) => x.code) ?? []).map((dc) => (
-          <Panel key={dc} pad={false} title={<><span className="dimcode" style={{ color: DIM_COLOR[dc] }}>{dc}</span> {meta?.dimensions.find((x) => x.code === dc)?.name}</>}>
+          <Panel key={dc} pad={false} title={<><span className="dimcode" style={{ color: DIM_INK[dc] }}>{dc}</span> {meta?.dimensions.find((x) => x.code === dc)?.name}</>}>
             <div className="table-wrap">
               <table className="table fw">
                 <thead><tr><th>Cell</th><th>Stage</th><th>Level test</th><th>Threshold in AI input spec</th></tr></thead>
@@ -55,7 +55,7 @@ const POINTS = [
   { rating: RATING.needs, answer: 'No', points: '0' },
 ] as const
 
-const stageFor = (lv: number) => (lv >= 4 ? 'Run' : lv === 3 ? 'Walk' : 'Crawl')
+const stageFor = (lv: number) => (lv >= 4 ? 'Leading' : lv === 3 ? 'Advanced' : 'Foundational')
 
 const average = (qs: QRow[]) => {
   const s = qs.map((q) => q.score).filter((x): x is number => x != null)
@@ -100,7 +100,11 @@ function Scoring() {
       : q.data.questions.map((x) => (x.score == null ? x : { ...x, status: bandOf(x.score) as QRow['status'] }))
     return dims.map((dc) => scoreDimension(dc, qs, maxLevel))
   }, [q.data, retailer, dims.join(), maxLevel]) // eslint-disable-line react-hooks/exhaustive-deps
-  const overall = scores.length ? scores.reduce((a, s) => a + s.value, 0) / scores.length : 0
+  // Dimensions still coming soon are left out of the overall
+  const counted = scores.filter((s) => !COMING_SOON.has(s.dimension))
+  const overall = counted.length ? counted.reduce((a, s) => a + s.value, 0) / counted.length : 0
+  const countedCodes = counted.map((s) => s.dimension)
+  const overallRange = countedCodes.length ? `${countedCodes[0]}–${countedCodes[countedCodes.length - 1]}` : ''
   const overallStage = stageFor(Math.floor(overall))
 
   return (
@@ -132,7 +136,7 @@ function Scoring() {
               <dd>0–5</dd>
             </div>
             <div className="sim__row">
-              <dt className="slider__name"><span>Overall<small>Average of D1–D4</small></span></dt>
+              <dt className="slider__name"><span>Overall<small>Average of {overallRange || 'the dimensions'}</small></span></dt>
               <dd>0–5</dd>
             </div>
           </dl>
@@ -147,7 +151,7 @@ function Scoring() {
                 <span className="sim__overall-k">Overall</span>
                 <span className="sim__overall-v">{overall.toFixed(2)}</span>
                 <span className="sim__overall-s">{overallStage}</span>
-                <span className="muted sim__overall-n">Average of the {scores.length} dimension scores</span>
+                <span className="muted sim__overall-n">Average of the {counted.length} dimension scores {overallRange}</span>
               </div>
               <div className="sim__out">
                 {scores.map((s) => (

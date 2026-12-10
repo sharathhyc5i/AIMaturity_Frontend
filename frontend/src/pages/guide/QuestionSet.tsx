@@ -3,9 +3,7 @@ import { Query } from '../../components/Query'
 import { QuestionTable } from '../../components/QuestionTable'
 import { PageHeader, Panel } from '../../components/ui'
 import { useGuide, useMeta, type QRow } from '../../lib/api'
-import { DIM_COLOR } from '../../lib/constants'
-import { dryRunQuestions, hasDryRun } from '../../lib/dryRun'
-import { useFilters } from '../../lib/filters'
+import { DIM_INK } from '../../lib/constants'
 
 interface Data {
   questions: Omit<QRow, 'status' | 'finding' | 'sources' | 'flags' | 'origin'>[]
@@ -19,13 +17,26 @@ export default function QuestionSet() {
 }
 
 function View({ d }: { d: Data }) {
+  // The question set from the questionset table (the API); this page lists questions, not results
+  const all: QRow[] = useMemo(
+    () => d.questions.map((q) => ({ ...q, status: 'N/A', finding: '', sources: [], flags: [], origin: null }) as QRow),
+    [d],
+  )
+  // Two question sets: the maturity set (scored) and the competitor set (compared, not scored)
+  const maturity = useMemo(() => all.filter((r) => r.lens === 'Maturity'), [all])
+  const competitor = useMemo(() => all.filter((r) => r.lens !== 'Maturity'), [all])
+
+  return (
+    <>
+      <PageHeader lede={`Two question sets: ${maturity.length} maturity questions that score the retailer, and ${competitor.length} competitor questions that compare Microsoft against its competitors.`} />
+      <QuestionSetSection title="Maturity question set" rows={maturity} lede="Scored. Every one is answerable by an agent from public sources on a monthly cycle." />
+      <QuestionSetSection title="Competitor question set" rows={competitor} lede="Compared, not scored. Microsoft against its competitors, from the competitive answers." />
+    </>
+  )
+}
+
+function QuestionSetSection({ title, rows, lede }: { title: string; rows: QRow[]; lede: string }) {
   const { data: meta } = useMeta()
-  const { retailer } = useFilters()
-  // The dry-run question set (191 questions); scores are the header retailer's, or Best Buy's
-  const rows: QRow[] = useMemo(() => {
-    const base = d.questions.map((q) => ({ ...q, status: 'N/A', finding: '', sources: [], flags: [], origin: null }) as QRow)
-    return dryRunQuestions(hasDryRun(retailer) ? retailer : 'best-buy', base)
-  }, [d, retailer])
   const summary = useMemo(() => {
     const by: Record<string, number> = {}
     for (const r of rows) by[r.dimension] = (by[r.dimension] ?? 0) + 1
@@ -35,15 +46,15 @@ function View({ d }: { d: Data }) {
 
   return (
     <>
-      <PageHeader lede={`Question set: ${total} questions across four dimensions, every one answerable by an agent from public sources on a monthly cycle.`} />
-      <Panel pad={false} title="What the set contains">
+      <p className="muted" style={{ margin: '8px 0 10px' }}>{lede}</p>
+      <Panel pad={false} title={`What the ${title.toLowerCase()} contains`}>
         <div className="table-wrap">
           <table className="table qs-summary">
             <thead><tr><th>Dimension</th><th className="num">Questions</th></tr></thead>
             <tbody>
               {summary.map((s) => (
                 <tr key={s.dimension}>
-                  <th scope="row"><span className="dimcode" style={{ color: DIM_COLOR[s.dimension] }}>{s.dimension}</span> {meta?.dimensions.find((x) => x.code === s.dimension)?.name}</th>
+                  <th scope="row"><span className="dimcode" style={{ color: DIM_INK[s.dimension] }}>{s.dimension}</span> {meta?.dimensions.find((x) => x.code === s.dimension)?.name}</th>
                   <td className="num"><b>{s.total}</b></td>
                 </tr>
               ))}
@@ -53,8 +64,8 @@ function View({ d }: { d: Data }) {
         </div>
       </Panel>
 
-      <Panel className="aa-row" title={`Question set · ${total}`} actions={null}>
-        <QuestionTable rows={rows} showStatus={false} fill={false} hideLens />
+      <Panel className="aa-row" title={`${title} · ${total}`} actions={null}>
+        <QuestionTable rows={rows} showStatus={false} fill={false} hideLens hideScore />
       </Panel>
     </>
   )

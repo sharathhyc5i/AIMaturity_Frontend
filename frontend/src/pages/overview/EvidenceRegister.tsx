@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Query } from '../../components/Query'
 import { DemoNotice, Drawer, Empty, PageHeader, Panel, Sources } from '../../components/ui'
 import { useScoped, type Info } from '../../lib/api'
-import { DIM_COLOR, fmtDate } from '../../lib/constants'
+import { DIM_INK, fmtDate } from '../../lib/constants'
 
 export interface Evidence {
   id: number; eid: string; title: string; claim: string; publisher: string; url: string; pub_date: string; observed: string
@@ -76,7 +76,7 @@ function View({ d }: { d: Data }) {
                     <tr key={r.id} className="is-click" tabIndex={0} onClick={() => setOpen(r)} onKeyDown={(e) => { if (e.key === 'Enter') setOpen(r) }}>
                       <td className="qid">{r.eid}</td>
                       <td className="q">{r.title}<small className="cell-note">{r.claim}</small></td>
-                      <td className="nowrap"><b style={{ color: DIM_COLOR[r.cell.split('-')[0]] }}>{r.cell}</b></td>
+                      <td className="nowrap"><b style={{ color: DIM_INK[r.cell.split('-')[0]] }}>{r.cell}</b></td>
                       <td>{r.stage}</td>
                       <td><span className={`pill ${RESULT[r.result] ?? ''}`}>{r.result}</span>{r.h_flag && <span className="h-flag">H</span>}</td>
                       <td>{r.confidence}</td>
@@ -92,7 +92,7 @@ function View({ d }: { d: Data }) {
               {rows.map((r) => (
                 <li key={r.id}>
                   <button type="button" className="qt-card" onClick={() => setOpen(r)}>
-                    <span className="qt-card__top"><span className="qid-inline">{r.eid}</span><b style={{ color: DIM_COLOR[r.cell.split('-')[0]] }}>{r.cell}</b><StatePill name={r.register_status} states={d.states} /><span className={`pill ${APPROVAL[r.approval] ?? ''}`}>{r.approval}</span></span>
+                    <span className="qt-card__top"><span className="qid-inline">{r.eid}</span><b style={{ color: DIM_INK[r.cell.split('-')[0]] }}>{r.cell}</b><StatePill name={r.register_status} states={d.states} /><span className={`pill ${APPROVAL[r.approval] ?? ''}`}>{r.approval}</span></span>
                     <span className="qt-card__q">{r.title}</span>
                     <span className="qt-card__f">{r.claim}</span>
                   </button>

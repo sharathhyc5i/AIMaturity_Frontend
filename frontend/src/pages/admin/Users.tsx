@@ -11,11 +11,58 @@ import { fmtDate } from '../../lib/constants'
 interface User { id: number; email: string; name: string; role: 'admin' | 'user'; status: string; source: string; created_by: string | null; created_at: string | null; last_login: string | null; protected: boolean }
 interface Data { users: User[]; allowed_domains: string[]; admin_emails: string[] }
 
+interface Visit { email: string; name: string; role: 'admin' | 'user' | null; status: string; visits: number; first_visit: string | null; last_visit: string | null }
+interface History { rows: Visit[]; unique_visitors: number; total_visits: number; recording_since: string | null }
+
 const SOURCE: Record<string, string> = { bootstrap: 'Configured admin', domain: 'Signed in with a work domain', invited: 'Added by an admin' }
+
+const when = (iso: string | null) =>
+  iso ? `${fmtDate(iso.slice(0, 10))}, ${new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : null
 
 export default function Users() {
   const q = useQuery({ queryKey: ['admin-users'], queryFn: () => getJSON<Data>('/api/admin/users') })
-  return <Query q={q}>{(d) => <View d={d} />}</Query>
+  const h = useQuery({ queryKey: ['admin-user-history'], queryFn: () => getJSON<History>('/api/admin/user-history') })
+  return (
+    <>
+      <Query q={q}>{(d) => <View d={d} />}</Query>
+      <Query q={h}>{(d) => <UsersHistory d={d} />}</Query>
+    </>
+  )
+}
+
+function UsersHistory({ d }: { d: History }) {
+  const since = when(d.recording_since)
+  return (
+    <Panel pad={false} className="aa-row" title={`Users history · ${d.unique_visitors} ${d.unique_visitors === 1 ? 'person' : 'people'} visited`}
+      sub={`${d.total_visits} visit${d.total_visits === 1 ? '' : 's'} recorded${since ? ` since ${since}` : ''}. A visit is a sign-in, or coming back after 30 minutes away.`}>
+      <div className="table-wrap">
+        <table className="table users">
+          <thead><tr><th>Person</th><th>Role</th><th className="num">Visits</th><th>First visit</th><th>Last visit</th></tr></thead>
+          <tbody>
+            {d.rows.length === 0 && <tr><td colSpan={5} className="muted">No one has signed in yet.</td></tr>}
+            {d.rows.map((r) => (
+              <tr key={r.email}>
+                <th scope="row">
+                  <span className="person">
+                    <span className="um__avatar" aria-hidden="true">{(r.name || r.email).split(/[\s@.]+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}</span>
+                    <span><b>{r.name || r.email.split('@')[0]}</b><small>{r.email}</small></span>
+                  </span>
+                </th>
+                <td>
+                  {r.status !== 'active'
+                    ? <span className="pill">Removed</span>
+                    : <span className={`pill ${r.role === 'admin' ? 'pill--violet' : 'pill--blue'}`}>{r.role === 'admin' ? 'Admin' : 'User'}</span>}
+                </td>
+                <td className="num">{r.visits}</td>
+                <td className="nowrap">{when(r.first_visit) ?? <span className="muted">Before recording</span>}</td>
+                <td className="nowrap">{when(r.last_visit) ?? <span className="muted">—</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+  )
 }
 
 function View({ d }: { d: Data }) {
@@ -26,7 +73,7 @@ function View({ d }: { d: Data }) {
   const [name, setName] = useState('')
   const [role, setRole] = useState<'user' | 'admin'>('user')
   const [removing, setRemoving] = useState<User | null>(null)
-  const refresh = () => qc.invalidateQueries({ queryKey: ['admin-users'] })
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['admin-users'] }); qc.invalidateQueries({ queryKey: ['admin-user-history'] }) }
   const fail = (e: unknown) => toast('error', (e as Error).message)
 
   const add = useMutation({
@@ -52,7 +99,12 @@ function View({ d }: { d: Data }) {
     <>
       <PageHeader />
       <div className="notice notice--info" role="note">
-        <p>Anyone with a {domains} Microsoft account can sign in as a user. Add people here to make them admins, or to let someone from another domain in. {d.admin_emails.join(' and ')} are admins set in configuration.</p>
+        <p>
+          {domains
+            ? <>Anyone whose Microsoft sign-in email ends in {domains} can sign in as a user, as can the people on the access list set in configuration. </>
+            : <>Only the people on the access list set in configuration can sign in as users. </>}
+          Add people here to make them admins. {d.admin_emails.join(' and ')} are admins set in configuration.
+        </p>
       </div>
 
       <Panel title="Add a person">
@@ -105,7 +157,7 @@ function View({ d }: { d: Data }) {
       </Panel>
 
       <ConfirmDialog open={!!removing} title={`Remove ${removing?.email}?`} confirmLabel="Remove access" busy={remove.isPending}
-        body={<p>They will be signed out on their next request and cannot sign in again, even with a {domains} account, until an admin adds them back.</p>}
+        body={<p>They will be signed out on their next request and cannot sign in again, even if they are on the access list, until an admin adds them back.</p>}
         onCancel={() => setRemoving(null)} onConfirm={() => removing && remove.mutate(removing)} />
     </>
   )

@@ -1,5 +1,4 @@
 import {
-  Box20Regular,
   BuildingRetail20Regular,
   Dismiss24Regular,
   Globe20Regular,
@@ -9,15 +8,14 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { ROUTE_NAME } from "../lib/constants";
 import { useFilters } from "../lib/filters";
 import {
   DISABLED_NOTE,
   REGION_BY_COUNTRY,
   REGIONS,
   countryDisabled,
+  regionDisabled,
   retailerDisabled,
-  skuDisabled,
 } from "../lib/headerOptions";
 // import { BrandLogo } from "./BrandLogo";
 import { Dropdown } from "./Dropdown";
@@ -25,7 +23,7 @@ import { MonthPicker } from "./MonthPicker";
 import { UserMenu } from "./UserMenu";
 
 function Filters() {
-  const { meta, retailer, market,sku, period, setRetailer, setMarket, setPeriod , setSku} =
+  const { meta, retailer, market, period, setRetailer, setPeriod } =
     useFilters();
   if (!meta)
     return (
@@ -37,12 +35,15 @@ function Filters() {
     );
   const r = meta.retailers.find((x) => x.slug === retailer)!;
   const mk = r.markets.find((x) => x.code === market)!;
-  // Markets of this retailer that fall in a region and can be chosen
-  const openMarkets = (region: string) =>
-    r.markets.filter(
-      (m) =>
-        REGION_BY_COUNTRY[m.code] === region && !countryDisabled(r.slug, m.code),
-    );
+  // Open markets in a region, across every retailer, so a region is enabled whichever retailer is selected
+  const openIn = (region: string) =>
+    regionDisabled(region) ? [] : meta.retailers
+      .filter((x) => !retailerDisabled(x.slug))
+      .flatMap((x) =>
+        x.markets
+          .filter((m) => REGION_BY_COUNTRY[m.code] === region && !countryDisabled(x.slug, m.code))
+          .map((m) => ({ retailer: x.slug, code: m.code })),
+      );
   return (
     <div className="filters">
       <Dropdown
@@ -50,11 +51,11 @@ function Filters() {
         value={REGION_BY_COUNTRY[market] ?? REGIONS[0]}
         icon={<Globe20Regular />}
         onChange={(name) => {
-          const first = openMarkets(name)[0];
-          if (first) setMarket(first.code);
+          const first = openIn(name)[0];
+          if (first) setRetailer(first.retailer);
         }}
         options={REGIONS.map((name) => {
-          const off = openMarkets(name).length === 0;
+          const off = openIn(name).length === 0;
           return {
             value: name,
             label: name,
@@ -70,19 +71,20 @@ function Filters() {
         onChange={setRetailer}
         wide
         options={[...meta.retailers]
+          // Only the retailers with a market in the selected region are listed
+          .filter((x) => x.markets.some((m) => REGION_BY_COUNTRY[m.code] === (REGION_BY_COUNTRY[market] ?? REGIONS[0])))
           .sort((a, b) => a.name.localeCompare(b.name))
           .map((x) => {
           const off = retailerDisabled(x.slug);
           return {
             value: x.slug,
-            label: x.name,
+            label: `${x.name.toUpperCase()} - ${x.markets.map((m) => m.code).join(", ")}`,
             disabled: off,
-            hint: off
-              ? DISABLED_NOTE
-              : `${ROUTE_NAME[x.route]} · ${x.markets.map((m) => m.name).join(", ")}`,
+            hint: off ? DISABLED_NOTE : undefined,
           };
         })}
       />
+      {/* LOB filter hidden for now. Restore this block to show it again.
       <Dropdown
         label="LOB"
         value={sku}
@@ -98,6 +100,7 @@ function Filters() {
           };
         })}
       />
+      */}
       <MonthPicker
         value={period}
         available={mk.periods}
@@ -140,7 +143,7 @@ export function Header({
           height={45}
         />
         {/* <span className="header__divider" aria-hidden="true" /> */}
-        <span className="splash__title_head">Retailer AI Maturity</span>
+        <span className="splash__title_head">AI Commerce Readiness</span>
       </div>
 
       <div className="header__center">

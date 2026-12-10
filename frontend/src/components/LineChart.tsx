@@ -50,7 +50,11 @@ export function LineChart({
   }, []);
   const H = height,
     padL = 40,
-    padR = W < 480 ? 56 : 92,
+    // Room for the end labels: name plus value, sized to the longest name shown
+    padR = Math.max(
+      W < 480 ? 56 : 92,
+      Math.max(0, ...series.slice(0, 6).map((s) => s.name.length)) * 7.5 + 64,
+    ),
     padT = 12,
     padB = 26;
   const x = (i: number) =>

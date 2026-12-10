@@ -39,7 +39,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
     <motion.div
       className="splash"
       role="dialog"
-      aria-label="Loading Retail AI readiness"
+      aria-label="Loading AI Commerce Readiness"
       initial={{ opacity: 1 }}
       animate={{ opacity: leaving ? 0 : 1, scale: leaving ? 1.02 : 1 }}
       transition={{ duration: 0.45, ease: [0.33, 0, 0.1, 1] }}
@@ -101,7 +101,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
             width={50}
             height={50}
           />
-          <h1 className="splash__title">Retailer AI Maturity</h1>
+          <h1 className="splash__title">AI Commerce Readiness</h1>
         </div>
         {/* <p className="splash__lede">
           How five retail accounts are set up to sell Surface, Copilot+ PCs, Windows&nbsp;11 and Microsoft&nbsp;365 through AI.

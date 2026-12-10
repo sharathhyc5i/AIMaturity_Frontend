@@ -115,6 +115,7 @@
 }
 
 .splash__title_head {
+  margin-right: 24px;
   font: 600 24px/28px var(--font-display);
   letter-spacing: -0.02em;
   background: linear-gradient(100deg, #0c3b5e 0%, #0f6cbd 45%, #6b4fa0 100%);

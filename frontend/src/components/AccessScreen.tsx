@@ -10,7 +10,10 @@ import { MicrosoftLogo } from './BrandLogo'
  */
 export function AccessScreen() {
   const { status, config, error, signOut, signIn } = useAuth()
-  const domains = (config?.allowed_domains ?? ['c5i.ai', 'course5i.com']).map((d) => `@${d}`).join(' or ')
+  const domains = (config?.allowed_domains ?? []).map((d) => `@${d}`).join(' or ')
+  const deniedHint = domains
+    ? `People with a ${domains} account can use the app. An admin can add anyone else in Admin › Users.`
+    : 'Only people on the access list can use this app. Ask an admin to add you in Admin › Users.'
   const microsoft = config?.mode === 'microsoft'
   const denied = status === 'denied'
 
@@ -26,13 +29,13 @@ export function AccessScreen() {
       </div>
       <motion.div className="access__card" role="alert" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0, 0, 0, 1] }}>
         <MicrosoftLogo height={24} />
-        <h1 className="access__title">{denied ? 'You don’t have access yet' : 'Retail AI readiness can’t open'}</h1>
+        <h1 className="access__title">{denied ? 'You don’t have access yet' : 'AI Commerce Readiness can’t open'}</h1>
         <div className={`access__alert ${denied ? '' : 'access__alert--error'}`}>
           {denied ? <LockClosed20Regular /> : <ErrorCircle20Regular />}
           <p>{error ?? 'Something went wrong.'}{!denied && status === 'error' && '. Check that the API is running, then reload the page.'}</p>
         </div>
         <p className="access__hint">
-          {denied ? `People with a ${domains} account can use the app. An admin can add anyone else in Admin › Users.` : 'If this keeps happening, contact an admin.'}
+          {denied ? deniedHint : 'If this keeps happening, contact an admin.'}
         </p>
         <div className="access__actions">
           {microsoft && denied && <button type="button" className="access__btn access__btn--ghost" onClick={signOut}>Use another account</button>}

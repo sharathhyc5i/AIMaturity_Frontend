@@ -46,17 +46,24 @@ const Settings = lazy(() => import("./pages/admin/Settings"));
 const AccessRequests = lazy(() => import("./pages/admin/AccessRequests"));
 
 export default function App() {
-  // The intro plays on the first load of a session only (not on reload); sign-out resets it
-  const [intro, setIntro] = useState(() => !introSeen());
-  useEffect(() => {
-    if (intro) markIntroSeen();
-  }, [intro]);
   return (
     <AuthProvider>
-      {intro && <Splash onDone={() => setIntro(false)} />}
-      {!intro && <Gate />}
+      <Shell />
     </AuthProvider>
   );
+}
+
+/** Sign-in first (straight to Microsoft when needed), then the intro, then the app. */
+function Shell() {
+  const { status } = useAuth();
+  // The intro plays once per session, after sign-in (not on reload); sign-out resets it
+  const [intro, setIntro] = useState(() => !introSeen());
+  const showIntro = intro && status === "signedIn";
+  useEffect(() => {
+    if (showIntro) markIntroSeen();
+  }, [showIntro]);
+  if (showIntro) return <Splash onDone={() => setIntro(false)} />;
+  return <Gate />;
 }
 
 /** After the intro: the app, or a screen explaining why access was refused. No sign-in page. */
@@ -64,8 +71,15 @@ function Gate() {
   const { status } = useAuth();
   if (status === "loading")
     return (
-      <div className="boot" aria-busy="true">
-        Opening…
+      <div className="boot" aria-busy="true" aria-label="Loading">
+        <span className="boot__loading">
+          Loading
+          <span className="boot__dots" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <i key={i} style={{ animationDelay: `${i * 0.14}s` }} />
+            ))}
+          </span>
+        </span>
       </div>
     );
   if (status === "redirecting")

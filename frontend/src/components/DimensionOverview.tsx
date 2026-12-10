@@ -10,7 +10,7 @@ import { RatingsKey } from "./RatingsKey";
 import { Panel, StackBar } from "./ui";
 import { withSampleScore } from "../lib/sample";
 import { dryRunQuestions, dryRunSources, hasDryRun } from "../lib/dryRun";
-import { DIM_COLOR } from "../lib/constants";
+import { COMING_SOON, DIM_INK } from "../lib/constants";
 
 interface Data {
   info: Info;
@@ -103,6 +103,16 @@ export function OverallSummary({
   );
 }
 
+/** The questions as the Questions table shows them: the dry-run results for Best Buy and Amazon;
+ *  otherwise each question's status follows its rating from the stored score. */
+export function ratedQuestions(slug: string, questions: QRow[]): QRow[] {
+  return hasDryRun(slug)
+    ? dryRunQuestions(slug, questions)
+    : questions.map((q) =>
+        q.score == null ? q : { ...q, status: bandOf(q.score) as QRow["status"] },
+      );
+}
+
 /** Under the ratings on Account assessment. With no dimension selected it shows the dimension scores,
  *  the overall scoring and every question; with one selected it shows that dimension's sub-themes,
  *  its questions and its scorecard. The questions can be filtered by dimension. */
@@ -149,15 +159,14 @@ export function DimensionOverview({
         // Best Buy and Amazon use the dry-run questions, answers and scores; otherwise each question's
         // status follows its rating from the stored score
         const slug = d.info.retailer.slug;
-        const rated = hasDryRun(slug)
-          ? dryRunQuestions(slug, d.questions)
-          : d.questions.map((q) =>
-              q.score == null ? q : { ...q, status: bandOf(q.score) as QRow["status"] },
-            );
+        const rated = ratedQuestions(slug, d.questions);
         const scored = d.dimensions.map((x) => ({
           ...x,
           score: withSampleScore(slug)(x.score),
         }));
+        // The score panels leave out dimensions still coming soon; the Questions table keeps every question
+        const shownDims = d.dimensions.filter((x) => !COMING_SOON.has(x.dimension));
+        const ratedShown = rated.filter((q) => !COMING_SOON.has(q.dimension));
         // A dimension's bar counts its questions by rating
         const statusOf = (dim: DimCode) => countsOf(rated.filter((q) => q.dimension === dim));
         // Level results and questions in one table: dimension, then level, then its questions
@@ -195,18 +204,18 @@ export function DimensionOverview({
             <>
               <Panel
                 title="All dimensions by sub-theme"
-                sub="Status of every question in each sub-theme, across all four dimensions and all lenses."
+                sub={`Status of every question in each sub-theme, across ${shownDims.map((x) => x.dimension).join(", ")} and all lenses.`}
                 className="aa-row dimpanel"
               >
                 <RatingsKey />
                 <ScrollBox key="all">
                   <ul className="themes">
-                    {d.dimensions.flatMap((x) =>
+                    {shownDims.flatMap((x) =>
                       themesOf(x.dimension, rated, x.themes).map((t) => (
                         <li key={`${x.dimension}|${t.name}`}>
                           <span className="themes__name">
                             <span>
-                              <b className="themes__dim" style={{ color: DIM_COLOR[x.dimension] }}>
+                              <b className="themes__dim" style={{ color: DIM_INK[x.dimension] }}>
                                 {x.dimension}
                               </b>{" "}
                               {t.name}
@@ -219,7 +228,7 @@ export function DimensionOverview({
                     )}
                   </ul>
                 </ScrollBox>
-                <OverallSummary questions={rated} />
+                <OverallSummary questions={ratedShown} />
               </Panel>
               {questions}
             </>
@@ -233,7 +242,7 @@ export function DimensionOverview({
                 title="Scores by dimension"
                 sub="Each dimension's level and evidence status. Select one for its sub-themes."
               >
-                <OverallSummary questions={rated} top />
+                <OverallSummary questions={ratedShown} top />
                 <DimensionCards
                   dimensions={scored.map((x) => ({
                     ...x,

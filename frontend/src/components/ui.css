@@ -629,6 +629,12 @@
   color: var(--ink);
 }
 
+/* A tab that cannot be picked yet (e.g. a dimension coming soon) */
+.tabs__tab.is-disabled,
+.tabs__tab.is-disabled:hover {
+  color: var(--muted);
+}
+
 .tabs__ink {
   position: absolute;
   left: 12px;
@@ -859,6 +865,13 @@
       rgba(230, 235, 242, 0.8));
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
+}
+
+/* One line of text while it loads: a 12px bar in a 20px line box */
+.sk.sk-line {
+  height: 12px;
+  margin: 4px 0;
+  border-radius: 4px;
 }
 
 .sk--title {

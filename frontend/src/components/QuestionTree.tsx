@@ -1,7 +1,8 @@
 import { ChevronRight16Regular } from "@fluentui/react-icons";
 import { Fragment, useState, type ReactNode } from "react";
 import { useGuide, useMeta, type DimCode, type QRow, type Score } from "../lib/api";
-import { DIM_COLOR } from "../lib/constants";
+import { COMING_SOON, DIM_COLOR } from "../lib/constants";
+import { DISABLED_NOTE } from "../lib/headerOptions";
 import { dryRunSources, hasDryRun } from "../lib/dryRun";
 import { questionSources } from "../lib/sampleSources";
 import { Filled, QuestionDetail } from "./QuestionTable";
@@ -98,16 +99,21 @@ export function QuestionTree({
           <tbody>
             {dimensions.map((d) => {
               const { qs, rows } = levelsOf(d.code);
-              const dOpen = open.has(d.code);
+              // Coming-soon dimensions stay listed, greyed out and not expandable
+              const off = COMING_SOON.has(d.code);
+              const dOpen = !off && open.has(d.code);
               return (
                 <Fragment key={d.code}>
-                  <tr className="qtree__dim" style={{ ["--dc" as string]: DIM_COLOR[d.code] }}>
+                  <tr className="qtree__dim" style={{ ["--dc" as string]: DIM_COLOR[d.code], opacity: off ? 0.5 : undefined }}>
                     <td>
                       <button
                         type="button"
                         className="qtree__toggle"
                         aria-expanded={dOpen}
-                        onClick={() => toggle(d.code)}
+                        disabled={off}
+                        style={off ? { cursor: "not-allowed" } : undefined}
+                        title={off ? DISABLED_NOTE : undefined}
+                        onClick={off ? undefined : () => toggle(d.code)}
                       >
                         <ChevronRight16Regular className="qtree__chev" aria-hidden="true" />
                         <b className="qtree__code">{d.code}</b>

@@ -57,6 +57,33 @@
 
 .boot { min-height: 100dvh; display: grid; place-items: center; color: var(--muted); }
 
+/* "Loading" with five dots that rise and fill with Microsoft blue in turn */
+.boot__loading {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 600 var(--t-body, 14px) var(--font);
+  color: var(--ink-2, #424242);
+}
+
+.boot__dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.boot__dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b4d6fa; /* Fluent brand 140 */
+  animation: boot-dot 1.1s ease-in-out infinite;
+}
+
+@keyframes boot-dot {
+  0%, 70%, 100% { transform: translateY(0); background: #b4d6fa; }
+  35% { transform: translateY(-5px); background: #0f6cbd; } /* Fluent brand 80 */
+}
+
 @media (max-width: 600px) {
   .access { place-items: start center; padding: 0; background: #fff; }
   .access__bg { display: none; }

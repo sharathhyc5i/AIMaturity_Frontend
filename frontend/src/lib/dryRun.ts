@@ -88,7 +88,7 @@ export function dryRunSources(retailer: string, qid: string): QuestionSources {
 }
 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
-const stageOf = (level: number) => (level >= 4 ? "Run" : level >= 3 ? "Walk" : "Crawl");
+const stageOf = (level: number) => (level >= 4 ? "Leading" : level >= 3 ? "Advanced" : "Foundational");
 
 export interface DimAverages {
   /** Average of the dimension's scored questions (0–1) */
@@ -128,7 +128,7 @@ export function dryRunScore(retailer: string, dimension: DimCode, base: Score): 
     value: v,
     level,
     fraction: v - level,
-    stage: level ? stageOf(level) : "Crawl",
+    stage: level ? stageOf(level) : "Foundational",
     h: false,
     label: v.toFixed(2),
     number: v.toFixed(2),

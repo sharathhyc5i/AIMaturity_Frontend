@@ -6,12 +6,12 @@ import {
   ChevronRight20Regular,
   DocumentPdf20Regular,
   DocumentTable20Regular,
-  PlugConnected20Regular,
   Trophy20Regular,
   type FluentIcon,
+  ChevronRight16Regular,
 } from "@fluentui/react-icons";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { DimensionModal } from "../../components/DimensionModal";
 import { type OutcomeDim } from "../../components/DimensionCards";
 import {
@@ -21,24 +21,26 @@ import {
   themesOf,
 } from "../../components/DimensionOverview";
 import { QuestionTree } from "../../components/QuestionTree";
+import { Filled, QuestionDetail } from "../../components/QuestionTable";
 import { RatingsKey } from "../../components/RatingsKey";
 import { useReadingGuide } from "../../components/ReadingNote";
 import { Dropdown } from "../../components/Dropdown";
 import { useToast } from "../../components/feedback";
 import { Query } from "../../components/Query";
 import { LineChart } from "../../components/LineChart";
-import { QuestionTable } from "../../components/QuestionTable";
 import {
   DemoNotice,
+  Drawer,
   Loading,
   PageHeader,
   Panel,
   Segmented,
   StackBar,
-  Tabs,
+  StatusChip,
 } from "../../components/ui";
 import {
   getJSON,
+  useGuide,
   useMeta,
   useScoped,
   type DimCode,
@@ -46,6 +48,7 @@ import {
   type QRow,
 } from "../../lib/api";
 import {
+  COMING_SOON,
   DIM_COLOR,
   DIM_TINT,
   VENDOR_COLOR,
@@ -65,8 +68,10 @@ import { dryRunQuestions, hasDryRun } from "../../lib/dryRun";
 
 /* Retailer comparison: the list does not follow the header retailer; it is always loaded for
  * CMP_RETAILER. Only the retailers in CMP_OPEN can be picked on either side; the rest are greyed out. */
-const CMP_RETAILER = "best-buy";
-const CMP_OPEN = ["best-buy", "amazon"];
+const CMP_RETAILER = "harvey-norman";
+/** The market the retailer comparison is loaded for: the enabled retailers are in Australia */
+const CMP_MARKET = "AU";
+const CMP_OPEN = ["harvey-norman", "jb-hi-fi"];
 /** Competitor and Technology partner comparisons: only these can be picked; the rest are greyed out. */
 const VENDOR_OPEN: Record<string, string[]> = {
   competitor: ["microsoft", "apple"],
@@ -74,9 +79,8 @@ const VENDOR_OPEN: Record<string, string[]> = {
 };
 /** Comparison names that are header retailers, so their logo, scores and pop-up match. */
 const CMP_SLUG: Record<string, { slug: string; name: string }> = {
-  "best buy": { slug: "best-buy", name: "Best Buy" },
-  "amazon.com": { slug: "amazon", name: "Amazon" },
-  amazon: { slug: "amazon", name: "Amazon" },
+  "harvey norman": { slug: "harvey-norman", name: "Harvey Norman" },
+  "jb hi-fi": { slug: "jb-hi-fi", name: "JB Hi-Fi" },
 };
 
 interface Bench {
@@ -146,8 +150,8 @@ function View({ d }: { d: Data }) {
   const { period } = useFilters();
   // The retailers picked in Retailer comparison (left first); their questions show below
   const [retailers, setRetailers] = useState<Picked[]>([
-    { slug: "best-buy", name: "Best Buy" },
-    { slug: "amazon", name: "Amazon" },
+    { slug: "harvey-norman", name: "Harvey Norman" },
+    { slug: "jb-hi-fi", name: "JB Hi-Fi" },
   ]);
   // The Retailer comparison tab lists the compared retailers' questions; the other tabs keep the competitive questions
   const [kind, setKind] = useState<Kind>("retailer");
@@ -156,6 +160,20 @@ function View({ d }: { d: Data }) {
     competitor: ["Microsoft", "Apple"],
     partner: ["Dell", "HP"],
   });
+
+  // Competitive questions for the first retailer in Retailer comparison, with its results
+  const firstRetailer = retailers[0]?.slug ?? "";
+  const compQ = useQuery({
+    queryKey: ["competitor-summary", firstRetailer, CMP_MARKET, period],
+    queryFn: () =>
+      getJSON<{ questions: CompRow[] }>(
+        `/api/competitor-summary?${new URLSearchParams({ retailer: firstRetailer, market: CMP_MARKET, period })}`,
+      ),
+    enabled: kind === "competitor" && !!firstRetailer && !!period,
+  });
+  const compRows = (compQ.data?.questions ?? []).filter((r) => r.lens === "Competitive · vendor");
+  // The dimension picked on the Competitor tab's cards; its questions show below
+  const [compFocus, setCompFocus] = useState<string | null>(null);
 
   // The retailer and dimension picked on a Retailer tab card; cleared when the picks change
   const [focus, setFocus] = useState<Focus | null>(null);
@@ -176,18 +194,196 @@ function View({ d }: { d: Data }) {
         onKind={setKind}
         focus={focus}
         onFocus={setFocus}
+        compFocus={compFocus}
+        onCompFocus={setCompFocus}
         below={
           kind === "retailer" ? (
             <RetailerQuestions retailers={retailers} focus={focus} onFocus={setFocus} />
+          ) : compFocus && kind === "competitor" ? (
+            <CompDimQuestions code={compFocus} rows={compRows} />
           ) : (
             <VendorQuestions
               key={kind}
               label={kind === "competitor" ? "Competitor" : "Technology partner"}
               vendors={vendors[kind] ?? []}
+              rows={compRows}
             />
           )
         }
       />
+    </>
+  );
+}
+
+/** A competitive question, with Microsoft's and Apple's results. */
+type CompRow = QRow & {
+  vendor?: string;
+  microsoft_result?: string;
+  competitor_result?: string;
+  evidence?: string[];
+  how?: string;
+  comparison?: { rating?: string | null } | null;
+};
+
+/** Competitive questions: Microsoft's result, the competitor result, and the status. Click for the evidence. */
+function CompQuestionTable({ rows }: { rows: CompRow[] }) {
+  const [open, setOpen] = useState<CompRow | null>(null);
+  const { data: meta } = useMeta();
+  const { data: fw } = useGuide<{ cells: { dimension: string; level: number; name: string; test: string }[] }>("framework");
+  // Dimensions, then levels, start collapsed, as on the retailer comparison
+  const [dims, setDims] = useState<Set<string>>(() => new Set());
+  const [levels, setLevels] = useState<Set<string>>(() => new Set());
+  const flip = (set: Set<string>, key: string, put: (s: Set<string>) => void) => {
+    const next = new Set(set);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    put(next);
+  };
+  const countsOf = (qs: CompRow[]) => {
+    const c: Record<string, number> = {};
+    for (const q of qs) c[String(q.status)] = (c[String(q.status)] ?? 0) + 1;
+    return c;
+  };
+  // Result of a group: how many of its rated questions are Ahead, at Parity or Behind Microsoft
+  const resultOf = (qs: CompRow[]) => {
+    const r = qs.map((q) => q.comparison?.rating).filter(Boolean);
+    if (!r.length) return { text: "Not rated", tone: "none" };
+    const a = r.filter((x) => x === "Ahead").length;
+    const p = r.filter((x) => x === "Parity").length;
+    const b = r.filter((x) => x === "Behind").length;
+    return { text: `Ahead ${a} · Parity ${p} · Behind ${b}`, tone: b > a ? "low" : a > b ? "met" : "next" };
+  };
+  const sorted = [...rows].sort(
+    (a, b) => a.dimension.localeCompare(b.dimension) || (a.level ?? 0) - (b.level ?? 0) || a.qid.localeCompare(b.qid),
+  );
+  const groups = [...new Set(sorted.map((r) => r.dimension))].map((d) => {
+    const inDim = sorted.filter((r) => r.dimension === d);
+    const cells = (fw?.cells ?? []).filter((c) => c.dimension === d);
+    return {
+      code: d,
+      name: meta?.dimensions.find((x) => x.code === d)?.name ?? d,
+      summary: meta?.dimensions.find((x) => x.code === d)?.summary ?? "",
+      qs: inDim,
+      levels: [...new Set(inDim.map((r) => r.level ?? 0))].sort((x, y) => x - y).map((l) => ({
+        level: l,
+        cell: cells.find((c) => c.level === l),
+        qs: inDim.filter((r) => (r.level ?? 0) === l),
+      })),
+    };
+  });
+  return (
+    <>
+      <div className="table-wrap">
+        <table className="table qtree">
+          <thead>
+            <tr>
+              <th>Dimension · level · question</th>
+              <th>What it tests</th>
+              <th>Microsoft</th>
+              <th>Apple</th>
+              <th>Result</th>
+              <th>Questions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((g) => {
+              const dOpen = dims.has(g.code);
+              return (
+                <Fragment key={g.code}>
+                  <tr className="qtree__dim" style={{ ["--dc" as string]: DIM_COLOR[g.code as DimCode] }}>
+                    <td>
+                      <button type="button" className="qtree__toggle" aria-expanded={dOpen} onClick={() => flip(dims, g.code, setDims)}>
+                        <ChevronRight16Regular className="qtree__chev" aria-hidden="true" />
+                        <b className="qtree__code">{g.code}</b>
+                        {g.name}
+                      </button>
+                    </td>
+                    <td className="muted">{g.summary}</td>
+                    <td />
+                    <td />
+                    <td />
+                    <td>
+                      <span className="qtree__count">
+                        {g.qs.length}
+                        <StackBar counts={countsOf(g.qs)} height={6} />
+                      </span>
+                    </td>
+                  </tr>
+                  {dOpen &&
+                    g.levels.map((l) => {
+                      const key = `${g.code}-L${l.level}`;
+                      const lOpen = levels.has(key);
+                      const res = resultOf(l.qs);
+                      return (
+                        <Fragment key={key}>
+                          <tr className="qtree__lvl" style={{ ["--dc" as string]: DIM_COLOR[g.code as DimCode] }}>
+                            <td>
+                              <button type="button" className="qtree__toggle" aria-expanded={lOpen} onClick={() => flip(levels, key, setLevels)}>
+                                <ChevronRight16Regular className="qtree__chev" aria-hidden="true" />
+                                {l.level ? (
+                                  <>
+                                    <b className="qtree__code">L{l.level}</b>
+                                    {l.cell?.name}
+                                  </>
+                                ) : (
+                                  <b>Other questions</b>
+                                )}
+                              </button>
+                            </td>
+                            <td className="wrap-sm">{l.level ? l.cell?.test : "Questions not tied to a level"}</td>
+                            <td />
+                            <td />
+                            <td><span className={`qtree__res is-${res.tone}`}>{res.text}</span></td>
+                            <td>
+                              <span className="qtree__count">
+                                {l.qs.length}
+                                <StackBar counts={countsOf(l.qs)} height={6} />
+                              </span>
+                            </td>
+                          </tr>
+                          {lOpen &&
+                            l.qs.map((r) => (
+                              <tr key={r.qid} className="qtree__q is-click" tabIndex={0} onClick={() => setOpen(r)} onKeyDown={(e) => { if (e.key === "Enter") setOpen(r); }}>
+                                <td colSpan={2}>
+                                  <span className="qtree__qid">{r.qid}</span>
+                                  <Filled text={r.text} />
+                                </td>
+                                <td className="wrap-sm">{r.microsoft_result || "-"}</td>
+                                <td className="wrap-sm">{r.competitor_result || "-"}</td>
+                                <td><StatusChip status={r.status} size="sm" /></td>
+                                <td />
+                              </tr>
+                            ))}
+                        </Fragment>
+                      );
+                    })}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <Drawer
+        open={!!open}
+        onClose={() => setOpen(null)}
+        title={open && <><span className="qid-inline">{open.qid}</span><h2 className="drawer__h"><Filled text={open.text} /></h2></>}
+      >
+        {open && (
+          <>
+            <dl className="dl">
+              <dt>Microsoft</dt>
+              <dd>{open.microsoft_result || "-"}</dd>
+              <dt>Apple</dt>
+              <dd>{open.competitor_result || "-"}</dd>
+            </dl>
+            <QuestionDetail
+              r={{ ...open, flags: [], sources: [] }}
+              showStatus
+              links={{ sources: (open.evidence ?? []).map((url) => ({ url })), evidence: [] }}
+            />
+          </>
+        )}
+      </Drawer>
     </>
   );
 }
@@ -199,14 +395,15 @@ interface Focus {
   code: string;
 }
 
-const LENS_TABS = [
-  { value: "Maturity", label: "Maturity" },
-  { value: "Competitive · vendor", label: "OEM axis" },
-  { value: "Competitive · retailer", label: "Retailer axis" },
-];
+/** The competitive questions for one dimension: Microsoft's result and the competitor result for each. */
+function CompDimQuestions({ code, rows }: { code: string; rows: CompRow[] }) {
+  return (
+    <Panel className="aa-row" title={`${code} · questions`} sub="Click a question for its findings, evidence and how it was collected.">
+      <CompQuestionTable rows={rows.filter((r) => r.dimension === code)} />
+    </Panel>
+  );
+}
 
-/** The Competitor and Technology partner tabs' questions, per compared vendor or partner. Their questions
- *  are not loaded yet, so the list stays empty; pass rows in here once they are. */
 function VendorQuestions({
   label,
   vendors,
@@ -217,55 +414,16 @@ function VendorQuestions({
   vendors: string[];
   rows?: (QRow & { vendor?: string })[];
 }) {
-  const [show, setShow] = useState("all");
-  const [lens, setLens] = useState("Maturity");
-  const key = vendors.join("|");
-  useEffect(() => setShow("all"), [key]);
-  const list = (names: string[]) =>
-    names.length > 1
-      ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
-      : (names[0] ?? "");
-  const shown = show === "all" ? vendors : [show];
-  const visible = rows.filter(
-    (r) => r.lens === lens && (!r.vendor || shown.includes(r.vendor)),
-  );
+  // Only the competitive OEM questions are listed: no lens tabs, vendor dropdown or filters
+  void label;
+  void vendors;
+  const oem = rows.filter((r) => r.lens === "Competitive · vendor");
   return (
-    <Panel
-      className="aa-row"
-      title="Questions"
-      sub={`Every question and its score for ${list(shown)}: maturity, OEM and retailer questions.`}
-      actions={
-        <div className="qt-actions">
-          {vendors.length > 1 && (
-            <Dropdown
-              label={label}
-              value={show}
-              onChange={setShow}
-              options={[
-                { value: "all", label: `All · ${list(vendors)}` },
-                ...vendors.map((v) => ({ value: v, label: v })),
-              ]}
-            />
-          )}
-          <Tabs
-            value={lens}
-            onChange={setLens}
-            tabs={LENS_TABS.map((t) => ({
-              value: t.value,
-              label: `${t.label} · ${rows.filter((r) => r.lens === t.value && (!r.vendor || shown.includes(r.vendor))).length}`,
-            }))}
-          />
-        </div>
-      }
-    >
-      {visible.length ? (
-        <QuestionTable key={`${show}|${lens}`} rows={visible} hideFinding />
+    <Panel className="aa-row" title="Questions" sub="Every OEM question and its result for Microsoft against competitors.">
+      {oem.length ? (
+        <CompQuestionTable rows={oem} />
       ) : (
-        <p className="muted qt-empty">
-          No {LENS_TABS.find((t) => t.value === lens)?.label}{" "}
-          questions for {list(shown)} yet. They will appear here once they are
-          loaded.
-        </p>
+        <p className="muted qt-empty">No OEM questions yet. They will appear here once they are loaded.</p>
       )}
     </Panel>
   );
@@ -302,10 +460,10 @@ function RetailerQuestions({
   }, [focus]);
   const qs = useQueries({
     queries: retailers.map((r) => ({
-      queryKey: ["/api/outcomes", r.slug, f.market, f.period, f.sku],
+      queryKey: ["/api/outcomes", r.slug, CMP_MARKET, f.period, f.sku],
       queryFn: () =>
         getJSON<Outcomes>(
-          `/api/outcomes?${new URLSearchParams({ retailer: r.slug, market: f.market, period: f.period, sku: f.sku })}`,
+          `/api/outcomes?${new URLSearchParams({ retailer: r.slug, market: CMP_MARKET, period: f.period, sku: f.sku })}`,
         ),
       enabled: f.ready,
     })),
@@ -422,27 +580,29 @@ const KINDS: { value: Kind; label: string; short: string; icon: FluentIcon }[] =
     },
     {
       value: "competitor",
-      label: "Competitor comparison",
+      label: "Competitor ecosystem comparison",
       short: "Competitors",
       icon: Trophy20Regular,
     },
-    {
-      value: "partner",
-      label: "Technology partner comparison",
-      short: "Partners",
-      icon: PlugConnected20Regular,
-    },
+    // Hidden for now: uncomment (and re-import PlugConnected20Regular) to show Technology partner comparison again
+    // {
+    //   value: "partner",
+    //   label: "Technology partner comparison",
+    //   short: "Partners",
+    //   icon: PlugConnected20Regular,
+    // },
   ];
+/* Fluent 2 shared colours at tint20–tint30: soft, and distinct from one another */
 const PALETTE = [
-  "#eb6834",
-  "#1baf7a",
-  "#e87ba4",
-  "#6250d6",
-  "#eda100",
-  "#00a3a3",
-  "#8a5a44",
-  "#2a78d6",
-  "#c239b3",
+  "#e9835e", // dark orange tint30
+  "#2aa0a4", // teal tint20
+  "#ef85c8", // pink tint30
+  "#9184ee", // lavender tint20
+  "#efb839", // marigold tint20
+  "#31afcc", // cyan tint20
+  "#89989d", // platinum tint20
+  "#3595de", // blue tint20
+  "#d161c4", // berry tint20
 ];
 const colorOf = (name: string, options: string[]) =>
   VENDOR_COLOR[name] ??
@@ -471,7 +631,10 @@ function retailerCmp(c: Cmp): Cmp {
     const scores = Object.fromEntries(
       c.dimensions.map((d) => [d.code, sampleValue(slug, d.code, e.scores[d.code] ?? 0)]),
     );
-    const vals = Object.values(scores);
+    // Dimensions still coming soon are left out of the overall
+    const vals = Object.entries(scores)
+      .filter(([code]) => !COMING_SOON.has(code as DimCode))
+      .map(([, v]) => v);
     return {
       ...named,
       scores,
@@ -490,8 +653,9 @@ function retailerCmp(c: Cmp): Cmp {
     entities,
     current: null,
     options: c.options.map(rename),
-    default_left: open[0] ?? c.default_left,
-    default_right: open.slice(1, 2),
+    // The header retailer (the backend's default) stays on the left when it is one of the open retailers
+    default_left: open.includes(c.default_left) ? c.default_left : (open[0] ?? c.default_left),
+    default_right: open.filter((x) => x !== (open.includes(c.default_left) ? c.default_left : open[0])).slice(0, 1),
   };
 }
 /** Vendor logos (brand marks from Simple Icons, in brand colour) in public/logos. */
@@ -500,9 +664,12 @@ const VENDOR_LOGO: Record<string, string> = {
   hp: "/logos/hp.svg",
   dell: "/logos/dell.svg",
   lenovo: "/logos/lenovo.svg",
+  // Retailers: the key is the slug without hyphens (jb-hi-fi → jbhifi)
+  jbhifi: "/JB_HiFi.png",
+  harveynorman: "/HarveyNorman.png",
 };
 const lvText = (v: number | null | undefined) =>
-  v == null ? "—" : v >= 1 ? v.toFixed(2) : "Not established";
+  v == null ? "—" : v > 0 ? v.toFixed(2) : "Not established";
 
 /** Plain coloured tile with the name's initial (no brand artwork). */
 function Mark({
@@ -537,12 +704,17 @@ function Compare({
   onKind,
   focus,
   onFocus,
+  compFocus,
+  onCompFocus,
   below,
 }: {
   period: string;
   /** The retailer and dimension picked on a Retailer tab card */
   focus: Focus | null;
   onFocus: (f: Focus | null) => void;
+  /** The dimension picked on a Competitor tab card */
+  compFocus?: string | null;
+  onCompFocus?: (code: string | null) => void;
   /** Shown between the cards and the month-by-month chart */
   below?: ReactNode;
   /** Told the retailers picked on the Retailer comparison tab, left first */
@@ -561,12 +733,14 @@ function Compare({
   const [kind, setKind] = useState<Kind>("retailer");
 
   // The retailer tab does not follow the header retailer
-  const retailer = kind === "retailer" ? CMP_RETAILER : f.retailer;
+  // The retailer tab starts on the header retailer when it is one of the open retailers
+  const retailer = kind === "retailer" ? (CMP_OPEN.includes(f.retailer) ? f.retailer : CMP_RETAILER) : f.retailer;
+  const market = kind === "retailer" ? CMP_MARKET : f.market;
   const q = useQuery({
-    queryKey: ["comparison", kind, retailer, f.market, period, f.sku],
+    queryKey: ["comparison", kind, retailer, market, period, f.sku],
     queryFn: () =>
       getJSON<Cmp>(
-        `/api/comparison?${new URLSearchParams({ kind, retailer, market: f.market, period, sku: f.sku })}`,
+        `/api/comparison?${new URLSearchParams({ kind, retailer, market, period, sku: f.sku })}`,
       ),
     enabled: f.ready,
     placeholderData: (p) => (p?.kind === kind ? p : undefined),
@@ -589,10 +763,7 @@ function Compare({
     Record<string, { left: string; right: string[] }>
   >({});
   const scope = `${f.retailer}|${f.market}`;
-  useEffect(
-    () => setPicks((p) => (p.retailer ? { retailer: p.retailer } : {})),
-    [scope],
-  );
+  useEffect(() => setPicks({}), [scope]);
   const pick =
     (c && picks[kind]) ||
     (c
@@ -660,6 +831,7 @@ function Compare({
   const [open, setOpen] = useState<{ code: string; e: Entity } | null>(null);
   // On the Retailer tab a retailer's dimension opens its sub-themes and questions on the page (as on
   // Account assessment); picking it again clears it. Other cards open the scorecard pop-up.
+  // On the Competitor and Technology partner tabs a dimension does not open a pop-up
   const pickDim = (e: Entity, code: string) => {
     if (kind === "retailer" && e.slug)
       onFocus(
@@ -667,12 +839,21 @@ function Compare({
           ? null
           : { slug: e.slug, name: e.name, code },
       );
-    else setOpen({ code, e });
+    // On the Competitor tab a dimension shows its questions below; picking it again clears it
+    if (kind === "competitor") onCompFocus?.(compFocus === code ? null : code);
   };
   const activeOn = (e: Entity) =>
-    kind === "retailer" && focus?.slug === e.slug ? focus.code : null;
+    kind === "retailer" && focus?.slug === e.slug
+      ? focus.code
+      : kind === "competitor"
+        ? (compFocus ?? null)
+        : null;
   const pickLabel =
-    kind === "retailer" ? "Show its sub-themes and questions below" : "Open the scorecard";
+    kind === "retailer"
+      ? "Show its sub-themes and questions below"
+      : kind === "competitor"
+        ? "Show this dimension's questions below"
+        : "Open the scorecard";
   const [busy, setBusy] = useState<"" | "pdf" | "excel">("");
 
   const roleOf = (isLeft: boolean) =>
@@ -680,7 +861,7 @@ function Compare({
       ? "Retailer"
       : kind === "competitor"
         ? isLeft
-          ? "Vendor"
+          ? "Owner"
           : "Competitor"
         : "Technology partner";
   const block = (e: Entity, isLeft: boolean): EntityBlock => ({
@@ -1098,6 +1279,31 @@ function EntityCard({
 
       <ul className="ecard__dims">
         {dims.map((x) => {
+          // Not scored yet: shown at 0.00, greyed out, no comparison badge, and not clickable
+          if (COMING_SOON.has(x.code as DimCode))
+            return (
+              <li key={x.code}>
+                <button
+                  type="button"
+                  className="erow is-soon"
+                  disabled
+                  style={{
+                    ["--dc" as string]: DIM_COLOR[x.code],
+                    ["--dt" as string]: DIM_TINT[x.code],
+                  }}
+                  title={`${x.name} · coming soon`}
+                  aria-label={`${x.code} ${x.name}: coming soon`}
+                >
+                  <span className="erow__code">{x.code}</span>
+                  <span className="erow__name">{shortName(x.code, x.name)}</span>
+                  <span className="erow__val">0.00</span>
+                  <span className="erow__bar">
+                    <i style={{ width: 0 }} />
+                  </span>
+                  <span className="erow__diff" />
+                </button>
+              </li>
+            );
           const v = e.scores[x.code];
           const d = vs ? diff(v, vs.scores[x.code]) : null;
           return (
@@ -1163,13 +1369,25 @@ function MonthByMonth({
   isOpen: (name: string) => boolean;
 }) {
   const dims = c.dimensions.map((x) => x.code);
+  // Every month of the year is on the axis; months without a run show 0.00, the run months keep their values
+  const year = c.period.slice(0, 4);
+  const allMonths = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+  const pad = (vals: (number | null)[]) =>
+    allMonths.map((m) => {
+      const i = c.months.indexOf(m);
+      return i >= 0 ? (vals[i] ?? null) : 0;
+    });
   // "all" plots the overall score: the average of the dimensions, for months where every one has a value
   const [dim, setDim] = useState("all");
-  const valuesOf = (e: Entity) =>
+  const valuesOf = (e: Entity) => pad(rawValuesOf(e));
+  const rawValuesOf = (e: Entity): (number | null)[] =>
     dim !== "all"
       ? (e.trend[dim] ?? [])
       : c.months.map((_, i) => {
-          const vs = dims.map((d) => e.trend[d]?.[i] ?? null);
+          // Dimensions still coming soon are left out of the overall
+          const vs = dims
+            .filter((d) => !COMING_SOON.has(d as DimCode))
+            .map((d) => e.trend[d]?.[i] ?? null);
           return vs.every((v) => v != null)
             ? (vs as number[]).reduce((a, b) => a + b, 0) / vs.length
             : null;
@@ -1221,14 +1439,17 @@ function MonthByMonth({
             onChange={setDim}
             options={[
               { value: "all", label: "Overall" },
-              ...dims.map((x) => ({ value: x, label: x })),
+              // Dimensions still coming soon have no chart yet
+              ...dims
+                .filter((x) => !COMING_SOON.has(x as DimCode))
+                .map((x) => ({ value: x, label: x })),
             ]}
           />
         </div>
       }
     >
       <LineChart
-        labels={c.months.map((m) => fmtPeriod(m).split(" ")[0])}
+        labels={allMonths.map((m) => fmtPeriod(m).split(" ")[0])}
         series={series}
         yMin={0}
         yMax={top}

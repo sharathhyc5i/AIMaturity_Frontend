@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import type { DimCode, Info, Score } from "../lib/api";
 import {
-  DIM_COLOR,
+  DIM_COLOR, DIM_INK,
   DIM_TINT,
   RATINGS,
   RATING_OF,
@@ -163,7 +163,7 @@ export function DimTag({ code, label }: { code: DimCode; label?: string }) {
   return (
     <span
       className="dimtag"
-      style={{ color: DIM_COLOR[code], background: DIM_TINT[code] }}
+      style={{ color: DIM_INK[code], background: DIM_TINT[code] }}
     >
       <b>{code}</b>
       {label && <span>{label}</span>}
@@ -260,7 +260,7 @@ export function StackBar({
 }
 
 /**
- * The level staircase: five rising steps (Crawl · Walk · Run). Met steps fill with
+ * The level staircase: five rising steps (Foundational · Advanced · Leading). Met steps fill with
  * the dimension's hue; the next step fills to the fraction of its threshold.
  */
 export function LevelLadder({
@@ -413,7 +413,8 @@ export function Tabs<T extends string>({
 }: {
   value: T;
   onChange: (v: NoInfer<T>) => void;
-  tabs: { value: NoInfer<T>; label: ReactNode }[];
+  /** A disabled tab shows a not-allowed cursor and cannot be picked. */
+  tabs: { value: NoInfer<T>; label: ReactNode; disabled?: boolean; title?: string }[];
 }) {
   const id = useId();
   return (
@@ -424,8 +425,10 @@ export function Tabs<T extends string>({
           type="button"
           role="tab"
           aria-selected={value === t.value}
-          className="tabs__tab"
-          onClick={() => onChange(t.value)}
+          aria-disabled={t.disabled || undefined}
+          title={t.title}
+          className={`tabs__tab ${t.disabled ? "is-disabled" : ""}`}
+          onClick={() => !t.disabled && onChange(t.value)}
         >
           {value === t.value && (
             <motion.span

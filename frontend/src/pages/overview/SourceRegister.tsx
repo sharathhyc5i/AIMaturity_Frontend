@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Query } from '../../components/Query'
 import { DemoNotice, Drawer, Empty, PageHeader, Panel } from '../../components/ui'
 import { useScoped, type Info } from '../../lib/api'
-import { DIM_COLOR } from '../../lib/constants'
+import { DIM_INK } from '../../lib/constants'
 
 export interface Source {
   id: number; retailer: string; market: string; code: string; title: string; publisher: string; date: string
@@ -27,7 +27,7 @@ export default function SourceRegister() {
 function DimList({ dims }: { dims: string[] }) {
   return (
     <span className="src-dims">
-      {dims.map((x) => <b key={x} style={{ color: DIM_COLOR[x] ?? 'var(--muted)' }}>{x}</b>)}
+      {dims.map((x) => <b key={x} style={{ color: DIM_INK[x] ?? 'var(--muted)' }}>{x}</b>)}
     </span>
   )
 }

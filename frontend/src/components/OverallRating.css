@@ -101,7 +101,7 @@
 }
 @container (max-width: 640px) {
   .overall {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       "title title"
       "left value"
@@ -113,6 +113,11 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px 16px;
+  }
+  /* The score takes the space its column has and never runs past the card */
+  .overall .overall__value {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

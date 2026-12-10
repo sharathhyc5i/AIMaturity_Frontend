@@ -93,6 +93,47 @@
 .overall__pill--advanced { --pill: #ebf3fc; --pill-line: #b4d6fa; --pill-ink: #0f548c; }
 .overall__pill--foundational { --pill: #fff; --pill-line: #cfe4fa; --pill-ink: #115ea3; }
 
+/* The card sits in .hero__read, so it stacks by the width it is given, not the window width:
+   below 640px the key goes under the score instead of beside it, so the score is never covered */
+.hero__read {
+  container-type: inline-size;
+  min-width: 0;
+}
+@container (max-width: 640px) {
+  /* One column: title, the stage pill, the score big in the middle, the note, then the key */
+  .overall {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "left"
+      "value"
+      "note"
+      "stages";
+    gap: 8px;
+    justify-items: center;
+  }
+  .overall .overall__left,
+  .overall .overall__value,
+  .overall .overall__note {
+    justify-self: center;
+  }
+  .overall .overall__value {
+    font-size: 44px;
+    line-height: 1.1;
+  }
+  .overall .overall__stages {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 16px;
+  }
+  /* The score takes the space its column has and never runs past the card */
+  .overall .overall__value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Narrow: title across the top, stage pill and score side by side, the key underneath */
 @media (max-width: 1180px) {
   .overall {

@@ -100,13 +100,26 @@
   min-width: 0;
 }
 @container (max-width: 640px) {
+  /* One column: title, the stage pill, the score big in the middle, the note, then the key */
   .overall {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "title title"
-      "left value"
-      "note note"
-      "stages stages";
+      "title"
+      "left"
+      "value"
+      "note"
+      "stages";
+    gap: 8px;
+    justify-items: center;
+  }
+  .overall .overall__left,
+  .overall .overall__value,
+  .overall .overall__note {
+    justify-self: center;
+  }
+  .overall .overall__value {
+    font-size: 44px;
+    line-height: 1.1;
   }
   .overall .overall__stages {
     flex-direction: row;

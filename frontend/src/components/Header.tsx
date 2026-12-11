@@ -16,6 +16,7 @@ import {
   countryDisabled,
   regionDisabled,
   retailerDisabled,
+  retailerHidden,
 } from "../lib/headerOptions";
 // import { BrandLogo } from "./BrandLogo";
 import { Dropdown } from "./Dropdown";
@@ -73,6 +74,7 @@ function Filters() {
         options={[...meta.retailers]
           // Only the retailers with a market in the selected region are listed
           .filter((x) => x.markets.some((m) => REGION_BY_COUNTRY[m.code] === (REGION_BY_COUNTRY[market] ?? REGIONS[0])))
+          .filter((x) => !retailerHidden(x.slug))
           .sort((a, b) => a.name.localeCompare(b.name))
           .map((x) => {
           const off = retailerDisabled(x.slug);

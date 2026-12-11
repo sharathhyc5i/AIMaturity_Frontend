@@ -1,6 +1,5 @@
 import {
   ArrowLeft16Regular,
-  ArrowRight16Regular,
   CheckmarkCircle16Regular,
   ErrorCircle16Regular,
 } from "@fluentui/react-icons";
@@ -39,7 +38,7 @@ export function Insights({
   const dimInfo = (c: string) => meta?.dimensions.find((x) => x.code === c);
 
   const dim = selected && selected !== "all" && !COMING_SOON.has(selected) ? selected : null;
-  const { title, overview, strengths, gaps, actions } = insightsFor({
+  const { title, overview, strengths, gaps } = insightsFor({
     questions,
     scores,
     dim,
@@ -53,9 +52,8 @@ export function Insights({
   const overviewLines = card ? card.overview : overview;
   const strengthLines = card
     ? card.strengths
-    : strengths.map((a: Area) => `${a.name} (${pct(a.average)} average)`);
-  const gapLines = card ? card.gaps : gaps.map((a: Area) => `${a.name} (${pct(a.average)} average)`);
-  const actionLines = card ? card.actions : actions.map((r) => r.text);
+    : strengths.map((a: Area) => `${a.name}`);
+  const gapLines = card ? card.gaps : gaps.map((a: Area) => `${a.name}`);
 
   return (
     <section
@@ -112,20 +110,6 @@ export function Insights({
             )}
           </div>
 
-          <div className="ins__block ins__block--next">
-            <h4>
-              <ArrowRight16Regular aria-hidden="true" /> Next recommended actions
-            </h4>
-            {actionLines.length ? (
-              <ul>
-                {actionLines.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="ins__muted">No questions rated Needs optimization.</p>
-            )}
-          </div>
         </>
       )}
     </section>

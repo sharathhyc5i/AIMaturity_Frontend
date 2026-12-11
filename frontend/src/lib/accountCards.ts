@@ -33,8 +33,8 @@ export const ACCOUNT_CARDS: Record<string, AccountCard> = {
     overview: [
       "JB Hi-Fi is at the Advanced stage in Australia, with an AI readiness score of 3.69 / 5 across D1, D2, D3. AI & agent adoption is the strongest dimension (3.80); Discoverability & AEO has the most room to grow (3.50).",
     ],
-    strengths: ["AI agents (100% average)", "AI crawler access (100% average)", "Core product data (94% average)"],
-    gaps: ["AI attributes (0%, 1 question)", "Market localisation (25% average)", "Structured data (31% average)"],
+    strengths: ["AI agents", "AI crawler access", "Core product data"],
+    gaps: ["AI attributes", "Market localisation", "Structured data"],
     actions: [
       "Are AI-relevant attributes (NPU presence, TOPS, on-device AI features) captured as structured fields rather than buried in prose?",
       "What proportion of sampled pages carry a title tag within the recommended length, and a meta description within 150-160 characters?",
@@ -43,9 +43,9 @@ export const ACCOUNT_CARDS: Record<string, AccountCard> = {
     summary:
       "JB Hi-Fi scores 3.69 / 5 overall in Australia, December 2026, which puts it at the Advanced stage. The score is the average of D1, D2, D3, from 115 scored questions: 62% rated Good, 23% Okay and 15% Needs optimization.",
     dims: {
-      D1: { positive: "Search presence (100%), AI crawler access (100%)", negative: "Market localisation (25%), Structured data (31%)" },
-      D2: { positive: "Core product data (94%), Product schema (92%)", negative: "AI attributes (0%), Attribute quality (50%)" },
-      D3: { positive: "AI assistant (100%), AI agents (100%)", negative: "AI content (50%), AI in service (50%)" },
+      D1: { positive: "Search presence (100%), AI crawler access", negative: "Market localisation (25%), Structured data" },
+      D2: { positive: "Core product data (94%), Product schema", negative: "AI attributes (0%), Attribute quality" },
+      D3: { positive: "AI assistant (100%), AI agents", negative: "AI content (50%), AI in service" },
     },
     findings: [
       "Agent-ready: publishes llms.txt, agents.md and a Universal Commerce Protocol manifest, so AI agents can search, build carts and check out with buyer approval.",
@@ -62,8 +62,8 @@ export const ACCOUNT_CARDS: Record<string, AccountCard> = {
     overview: [
       "Harvey Norman is at the Foundational stage in Australia, with an AI readiness score of 2.49 / 5 across D1, D2, D3. Discoverability & AEO is the strongest dimension (3.51); AI & agent adoption has the most room to grow (0.45).",
     ],
-    strengths: ["Core product data (100% average)", "Product schema (92% average)", "Technical SEO (89% average)"],
-    gaps: ["AI agents (0% average)", "AI disclosure (0% average)", "Feeds & APIs (17% average)"],
+    strengths: ["Core product data", "Product schema", "Technical SEO"],
+    gaps: ["AI agents", "AI disclosure", "Feeds & APIs"],
     actions: [
       "Is an llms.txt or equivalent AI-directive file published at the standard path?",
       "Does the retailer operate an AI-powered site search distinct from keyword matching?",
@@ -72,10 +72,10 @@ export const ACCOUNT_CARDS: Record<string, AccountCard> = {
     summary:
       "Harvey Norman scores 2.49 / 5 overall in Australia, December 2026, which puts it at the Foundational stage. The score is the average of D1, D2, D3, from 104 scored questions: 45% rated Good, 24% Okay and 31% Needs optimization.",
     dims: {
-      D1: { positive: "Technical SEO (89%), Search presence (83%)", negative: "Market localisation (25%), Structured data (56%)" },
-      D2: { positive: "Core product data (100%), Comparison & guides (100%)", negative: "AI attributes (0%), Feeds & APIs (17%)" },
+      D1: { positive: "Technical SEO (89%), Search presence", negative: "Market localisation (25%), Structured data" },
+      D2: { positive: "Core product data (100%), Comparison & guides", negative: "AI attributes (0%), Feeds & APIs" },
       // Below 50%, so the rule hides this line
-      D3: { positive: "AI assistant (17%), AI search & discovery (17%)", negative: "AI agents (0%), AI disclosure (0%)" },
+      D3: { positive: "AI assistant (17%), AI search & discovery", negative: "AI agents (0%), AI disclosure" },
     },
     findings: [
       "Not agent-ready: no llms.txt, no agent manifest (UCP 404), and bot protection (Imperva) challenges scripted requests after 2-3 calls, including robots-allowed paths like the sitemap.",

@@ -93,7 +93,7 @@ export const RATINGS: Rating[] = [
   },
   {
     id: "pending",
-    label: "Not yet checked",
+    label: "N/A",
     colorName: "Grey",
     // Fluent 2 grey 78 / 96
     color: "#C7C7C7",

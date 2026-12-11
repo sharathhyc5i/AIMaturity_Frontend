@@ -12,7 +12,6 @@ import { downloadAccountExcel } from "../../lib/accountExport";
 import { useFilters } from "../../lib/filters";
 import { useRunQuestions } from "../../lib/insights";
 import { Insights } from "../../components/Insights";
-import { KeyFindings } from "../../components/KeyFindings";
 import { Summary } from "../../components/Summary";
 import { OverallRating } from "../../components/OverallRating";
 import {
@@ -129,7 +128,6 @@ function View({ d }: { d: Data }) {
           {/* <p className="kicker">{ROUTE_NAME[d.info.retailer.route]} · {d.info.retailer.segment}</p> */}
           <div className="hero__who">
             <BrandLogo id={d.info.retailer.slug} height={32} className="hero__logo" />
-            <h2 className="hero__name">{d.info.retailer.name}</h2>
             <p className="hero__meta">
               {d.info.market.name} · {fmtPeriod(d.info.period, true)}
             </p>
@@ -268,7 +266,6 @@ function View({ d }: { d: Data }) {
           />
         </div>
 
-        <KeyFindings retailer={slug} />
         </section>
       </div>
 

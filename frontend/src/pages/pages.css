@@ -4674,6 +4674,13 @@
   box-shadow: inset 0 0 0 1px #c8c6c4;
 }
 
+/* On the dimension panel the ratings key keeps its own space, so the sub-theme list never overlaps it */
+.dimpanel .ckey {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 16px;
+}
+
 .ckey .rtable {
   border: 1px solid #e0e0e0;
   border-radius: 6px;
@@ -4980,8 +4987,13 @@
   .hero__intro--split {
     flex-direction: row;
     justify-content: flex-start;
-    align-items: flex-end;
+    align-items: flex-start;
     gap: 24px;
+  }
+
+  /* The logo, name and date sit level with the AI Readiness score (2.49): the score is 52px below the card top */
+  .hero__intro--split .hero__who {
+    margin-top: 57px;
   }
 
   /* The AI Maturity Score card takes the room between the retailer and the explainer */

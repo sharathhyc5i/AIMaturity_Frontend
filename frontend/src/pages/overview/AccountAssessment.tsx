@@ -295,7 +295,7 @@ function View({ d }: { d: Data }) {
         </Panel>
       </div>
 
-      <DimensionOverview selected={selected} onSelect={pick} />
+      <DimensionOverview selected={selected} onSelect={pick} onBack={() => setSelected(null)} />
 
       <Panel className="aa-row" title="Run notes">
         <ul className="notes">

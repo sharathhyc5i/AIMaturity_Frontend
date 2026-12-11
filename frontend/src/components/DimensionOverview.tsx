@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown16Regular, DocumentTable20Regular } from "@fluentui/react-icons";
+import { ArrowLeft16Regular, ChevronDown16Regular, DocumentTable20Regular } from "@fluentui/react-icons";
 import { useMeta, useScoped, type DimCode, type Info, type QRow } from "../lib/api";
 import { downloadQuestionsExcel } from "../lib/exportReport";
 import { DimensionCards, type OutcomeDim } from "./DimensionCards";
@@ -119,10 +119,13 @@ export function ratedQuestions(slug: string, questions: QRow[]): QRow[] {
 export function DimensionOverview({
   selected,
   onSelect,
+  onBack,
 }: {
   /** A dimension, or "all" for the overall breakdown (the AI Maturity Score card) */
   selected: DimCode | "all" | null;
   onSelect: (code: DimCode) => void;
+  /** Returns to the all-dimensions view */
+  onBack?: () => void;
 }) {
   const q = useScoped<Data>("/api/outcomes");
   const { data: meta } = useMeta();
@@ -264,6 +267,13 @@ export function DimensionOverview({
               title={`${sel.dimension} by sub-theme`}
               sub="Status of every question in each sub-theme, all lenses."
               className="aa-row dimpanel"
+              actions={
+                onBack ? (
+                  <button type="button" className="btn btn--subtle" onClick={onBack}>
+                    <ArrowLeft16Regular aria-hidden="true" /> Back to all dimensions
+                  </button>
+                ) : undefined
+              }
             >
               <RatingsKey />
               <ScrollBox key={sel.dimension}>

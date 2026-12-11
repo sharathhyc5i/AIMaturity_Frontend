@@ -11,7 +11,7 @@
 export const DEFAULT_RETAILER = "harvey-norman";
 
 /** Retailers that cannot be chosen. */
-export const DISABLED_RETAILERS: string[] = ["ingram-micro", "currys", "yodobashi"];
+export const DISABLED_RETAILERS: string[] = ["ingram-micro", "currys", "officeworks"];
 
 /** Countries that cannot be chosen, for every retailer. */
 export const DISABLED_COUNTRIES: string[] = ["CA"];
@@ -41,6 +41,10 @@ export const regionDisabled = (region: string) =>
   DISABLED_REGIONS.includes(region);
 export const retailerDisabled = (slug: string) =>
   DISABLED_RETAILERS.includes(slug);
+
+/** Retailers taken out of the header dropdown altogether (not shown, greyed or otherwise). */
+export const HIDDEN_RETAILERS: string[] = ["yodobashi"];
+export const retailerHidden = (slug: string) => HIDDEN_RETAILERS.includes(slug);
 export const countryDisabled = (retailer: string, code: string) =>
   DISABLED_COUNTRIES.includes(code) ||
   (DISABLED_COUNTRIES_BY_RETAILER[retailer] ?? []).includes(code);

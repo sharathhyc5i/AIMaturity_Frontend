@@ -87,7 +87,7 @@ function View({ d }: { d: Data }) {
   const slug = d.info.retailer.slug;
   // Best Buy and Amazon are scored from the dry-run question set
   const dry = hasDryRun(slug);
-  const questionCount = dry ? dryRunQuestionCount : d.totals.questions;
+  const questionCount = dry ? dryRunQuestionCount : d.totals.maturity;
   // The day the answer sheet was captured, e.g. 7 December 2026
   const answerDate = new Date(`${d.info.run_date}T00:00:00`).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -319,7 +319,7 @@ function View({ d }: { d: Data }) {
                 <li key={n}>
                   {n.replace(
                     /^Scored from the 95 maturity questions of the 158-question set/,
-                    `Scored from the ${d.totals.questions} questions of the question set`,
+                    `Scored from the ${d.totals.maturity} maturity questions of the question set`,
                   )}
                 </li>
               ))

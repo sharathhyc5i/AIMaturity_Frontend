@@ -379,7 +379,11 @@ function CompQuestionTable({ rows }: { rows: CompRow[] }) {
             <QuestionDetail
               r={{ ...open, flags: [], sources: [] }}
               showStatus
-              links={{ sources: (open.evidence ?? []).map((url) => ({ url })), evidence: [] }}
+              links={{
+                // Web addresses are sources; other entries (e.g. "Sample of 15 laptop pages") are shown as evidence text
+                sources: (open.evidence ?? []).filter((u) => /^https?:\/\//.test(u)).map((url) => ({ url })),
+                evidence: (open.evidence ?? []).filter((u) => !/^https?:\/\//.test(u)),
+              }}
             />
           </>
         )}

@@ -1,10 +1,9 @@
 import { ChevronRight16Regular } from "@fluentui/react-icons";
-import { Fragment, useState, type ReactNode } from "react";
-import { useGuide, useMeta, type DimCode, type QRow, type Score } from "../lib/api";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { useGuide, useMeta, useScoped, type DimCode, type QRow, type Score } from "../lib/api";
 import { COMING_SOON, DIM_COLOR } from "../lib/constants";
 import { DISABLED_NOTE } from "../lib/headerOptions";
 import { dryRunSources, hasDryRun } from "../lib/dryRun";
-import { questionSources } from "../lib/sampleSources";
 import { Filled, QuestionDetail } from "./QuestionTable";
 import { Drawer, StackBar, StatusChip } from "./ui";
 
@@ -53,13 +52,14 @@ export function QuestionTree({
 }) {
   const { data: fw } = useGuide<{ cells: Cell[] }>("framework");
   const { data: meta } = useMeta();
+  // The retailer's logged sources (from its answer sheet), keyed by code, e.g. H01 -> URL
+  const { data: register } = useScoped<{ sources: { code: string; url: string }[] }>("/api/source-register");
+  const urlOf = useMemo(() => new Map((register?.sources ?? []).map((s) => [s.code, s.url])), [register]);
   // Dimensions start collapsed, including one picked on the cards above
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   // Levels start collapsed, and only one level is open at a time
   const [openLevel, setOpenLevel] = useState<string | null>(null);
   const [detail, setDetail] = useState<QRow | null>(null);
-  // Each question's position in the full list, which picks its sample sources and evidence
-  const numOf = new Map(questions.map((q, i) => [q.qid, i]));
 
   const toggle = (k: string) =>
     setOpen((o) => {
@@ -226,7 +226,17 @@ export function QuestionTree({
             links={
               retailer && hasDryRun(retailer)
                 ? dryRunSources(retailer, detail.qid)
-                : questionSources(numOf.get(detail.qid) ?? 0)
+                : {
+                    // The sources this question cites in the loaded answer sheet; a source that is not a web address
+                    // (e.g. "Sample of 13 laptop pages") is shown as evidence text instead of a broken link
+                    sources: detail.sources
+                      .map((code) => urlOf.get(code) ?? "")
+                      .filter((u) => /^https?:\/\//.test(u))
+                      .map((url) => ({ url })),
+                    evidence: detail.sources
+                      .map((code) => urlOf.get(code) ?? "")
+                      .filter((u) => u && !/^https?:\/\//.test(u)),
+                  }
             }
           />
         )}

@@ -31,7 +31,8 @@ const QUESTIONS = data.questions as DryQuestion[];
 const RESULTS = data.retailers as Record<string, Record<string, DryResult>>;
 
 /** The retailers with dry-run results. */
-export const hasDryRun = (retailer: string) => retailer in RESULTS;
+// Best Buy now has its own answer sheet loaded, so its results come from the database, not the dry run
+export const hasDryRun = (retailer: string) => retailer in RESULTS && retailer !== "best-buy";
 
 /** The questions in the set, in order. */
 export const dryRunQuestionCount = QUESTIONS.length;

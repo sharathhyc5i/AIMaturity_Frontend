@@ -9,9 +9,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useFilters } from "../lib/filters";
+import { SAMPLE_PERIOD, hasSample } from "../lib/sample";
 import {
   DISABLED_NOTE,
   REGION_BY_COUNTRY,
+  REGION_DEFAULT_RETAILER,
   REGIONS,
   countryDisabled,
   regionDisabled,
@@ -52,7 +54,9 @@ function Filters() {
         value={REGION_BY_COUNTRY[market] ?? REGIONS[0]}
         icon={<Globe20Regular />}
         onChange={(name) => {
-          const first = openIn(name)[0];
+          // The region's own default retailer when it has one, otherwise the first open one
+          const open = openIn(name);
+          const first = open.find((x) => x.retailer === REGION_DEFAULT_RETAILER[name]) ?? open[0];
           if (first) setRetailer(first.retailer);
         }}
         options={REGIONS.map((name) => {
@@ -80,7 +84,7 @@ function Filters() {
           const off = retailerDisabled(x.slug);
           return {
             value: x.slug,
-            label: `${x.name.toUpperCase()} - ${x.markets.map((m) => m.code).join(", ")}`,
+            label: `${x.name.toUpperCase()} - ${x.markets.filter((m) => !countryDisabled(x.slug, m.code)).map((m) => m.code).join(", ")}`,
             disabled: off,
             hint: off ? DISABLED_NOTE : undefined,
           };
@@ -105,7 +109,8 @@ function Filters() {
       */}
       <MonthPicker
         value={period}
-        available={mk.periods}
+        // Only months with results can be picked: a workflow run, or the month the sample scores stand for
+        available={mk.periods.filter((p) => mk.workflow_periods.includes(p) || (hasSample(retailer) && p === SAMPLE_PERIOD))}
         workflow={mk.workflow_periods}
         onChange={setPeriod}
       />

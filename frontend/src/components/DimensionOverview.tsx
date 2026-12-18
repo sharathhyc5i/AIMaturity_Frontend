@@ -106,11 +106,13 @@ export function OverallSummary({
 /** The questions as the Questions table shows them: the dry-run results for Best Buy and Amazon;
  *  otherwise each question's status follows its rating from the stored score. */
 export function ratedQuestions(slug: string, questions: QRow[]): QRow[] {
-  return hasDryRun(slug)
+  // Account assessment scores and lists the maturity questions only; the competitive ones are on Comparison
+  const rows = hasDryRun(slug)
     ? dryRunQuestions(slug, questions)
     : questions.map((q) =>
         q.score == null ? q : { ...q, status: bandOf(q.score) as QRow["status"] },
       );
+  return rows.filter((q) => q.lens === "Maturity");
 }
 
 /** Under the ratings on Account assessment. With no dimension selected it shows the dimension scores,

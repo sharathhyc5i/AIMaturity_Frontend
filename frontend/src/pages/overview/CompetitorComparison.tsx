@@ -71,7 +71,12 @@ import { dryRunQuestions, hasDryRun } from "../../lib/dryRun";
 const CMP_RETAILER = "harvey-norman";
 /** The market the retailer comparison is loaded for: the enabled retailers are in Australia */
 const CMP_MARKET = "AU";
-const CMP_OPEN = ["harvey-norman", "jb-hi-fi"];
+const CMP_OPEN = ["harvey-norman", "jb-hi-fi", "officeworks", "best-buy", "costco", "staples"];
+/** The market each open retailer is assessed in, so its comparison loads from that market */
+const CMP_MARKET_OF: Record<string, string> = {
+  "harvey-norman": "AU", "jb-hi-fi": "AU", officeworks: "AU",
+  "best-buy": "US", costco: "US", staples: "US",
+};
 /** Competitor and Technology partner comparisons: only these can be picked; the rest are greyed out. */
 const VENDOR_OPEN: Record<string, string[]> = {
   competitor: ["microsoft", "apple"],
@@ -164,10 +169,10 @@ function View({ d }: { d: Data }) {
   // Competitive questions for the first retailer in Retailer comparison, with its results
   const firstRetailer = retailers[0]?.slug ?? "";
   const compQ = useQuery({
-    queryKey: ["competitor-summary", firstRetailer, CMP_MARKET, period],
+    queryKey: ["competitor-summary", firstRetailer, CMP_MARKET_OF[firstRetailer] ?? CMP_MARKET, period],
     queryFn: () =>
       getJSON<{ questions: CompRow[] }>(
-        `/api/competitor-summary?${new URLSearchParams({ retailer: firstRetailer, market: CMP_MARKET, period })}`,
+        `/api/competitor-summary?${new URLSearchParams({ retailer: firstRetailer, market: CMP_MARKET_OF[firstRetailer] ?? CMP_MARKET, period })}`,
       ),
     enabled: kind === "competitor" && !!firstRetailer && !!period,
   });
@@ -464,10 +469,10 @@ function RetailerQuestions({
   }, [focus]);
   const qs = useQueries({
     queries: retailers.map((r) => ({
-      queryKey: ["/api/outcomes", r.slug, CMP_MARKET, f.period, f.sku],
+      queryKey: ["/api/outcomes", r.slug, CMP_MARKET_OF[r.slug] ?? CMP_MARKET, f.period, f.sku],
       queryFn: () =>
         getJSON<Outcomes>(
-          `/api/outcomes?${new URLSearchParams({ retailer: r.slug, market: CMP_MARKET, period: f.period, sku: f.sku })}`,
+          `/api/outcomes?${new URLSearchParams({ retailer: r.slug, market: CMP_MARKET_OF[r.slug] ?? CMP_MARKET, period: f.period, sku: f.sku })}`,
         ),
       enabled: f.ready,
     })),
@@ -485,13 +490,15 @@ function RetailerQuestions({
   const dimName = (c: string) => meta?.dimensions.find((x) => x.code === c)?.name ?? c;
   // Each question's status follows its rating from the stored score, as on Account assessment
   // Best Buy and Amazon use their dry-run questions, answers and scores
+  // The retailer comparison lists the maturity questions (the competitive ones are on the competitor tab)
   const ratedOf = (i: number): QRow[] =>
-    hasDryRun(retailers[i].slug)
+    (hasDryRun(retailers[i].slug)
       ? dryRunQuestions(retailers[i].slug, qs[i].data!.questions)
       : qs[i].data!.questions.map((q) => ({
           ...q,
           status: q.score == null ? q.status : (bandOf(q.score) as QRow["status"]),
-        }));
+        }))
+    ).filter((q) => q.lens === "Maturity");
   const fi = focus ? retailers.findIndex((r) => r.slug === focus.slug) : -1;
   const fdim = fi >= 0 ? qs[fi].data?.dimensions.find((x) => x.dimension === focus!.code) : undefined;
 
@@ -671,6 +678,9 @@ const VENDOR_LOGO: Record<string, string> = {
   // Retailers: the key is the slug without hyphens (jb-hi-fi → jbhifi)
   jbhifi: "/JB_HiFi.png",
   harveynorman: "/HarveyNorman.png",
+  officeworks: "/Officeworks.png",
+  costco: "/Costco.png",
+  staples: "/Staples.png",
 };
 const lvText = (v: number | null | undefined) =>
   v == null ? "—" : v > 0 ? v.toFixed(2) : "Not established";
@@ -739,7 +749,7 @@ function Compare({
   // The retailer tab does not follow the header retailer
   // The retailer tab starts on the header retailer when it is one of the open retailers
   const retailer = kind === "retailer" ? (CMP_OPEN.includes(f.retailer) ? f.retailer : CMP_RETAILER) : f.retailer;
-  const market = kind === "retailer" ? CMP_MARKET : f.market;
+  const market = kind === "retailer" ? (CMP_MARKET_OF[retailer] ?? CMP_MARKET) : f.market;
   const q = useQuery({
     queryKey: ["comparison", kind, retailer, market, period, f.sku],
     queryFn: () =>

@@ -13,7 +13,6 @@ const RETAILERS = [
   { id: "costco", name: "Costco", market: "United States" },
   { id: "staples", name: "Staples", market: "United States" },
   { id: "c5i", name: "C5I", market: "" },
-  { id: 'ingram-micro', name: 'Ingram Micro', market: 'Canada' },
 ];
 const DEVICES = [
   { name: 'Surface devices', Art: TwoInOneArt },
@@ -26,6 +25,12 @@ export const SPLASH_MS = 5000
 
 export function Splash({ onDone }: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false)
+  // Six fixed places; each place shows a different retailer, and all of them change every 2.5 seconds
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 2500)
+    return () => clearInterval(id)
+  }, [])
 
   useEffect(() => {
     const t = window.setTimeout(() => setLeaving(true), SPLASH_MS)
@@ -49,10 +54,12 @@ export function Splash({ onDone }: { onDone: () => void }) {
     >
       <div className="splash__glow" aria-hidden="true" />
       <div className="splash__field" aria-hidden="true">
-        {RETAILERS.map((r, i) => (
+        {Array.from({ length: 6 }, (_, i) => {
+          const r = RETAILERS[(i + tick) % RETAILERS.length]
+          return (
           <motion.div
-            key={r.id}
-            className={`float-item retailer-tile slot-r${i}`}
+            key={`${i}-${r.id}`}
+            className={`float-item retailer-tile retailer-${r.id} slot-r${i}`}
             initial={{ opacity: 0, y: 24, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{
@@ -66,7 +73,8 @@ export function Splash({ onDone }: { onDone: () => void }) {
               {/* <span className="retailer-tile__market">{r.market}</span> */}
             </div>
           </motion.div>
-        ))}
+          )
+        })}
         {DEVICES.map(({ name, Art }, i) => (
           <motion.figure
             key={name}

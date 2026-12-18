@@ -9,6 +9,9 @@ const RETAILERS = [
   { id: "currys", name: "Currys", market: "United Kingdom" },
   { id: "yodobashi", name: "Yodobashi Camera", market: "Japan" },
   { id: "jb-hi-fi", name: "JB Hi-Fi", market: "Australia" },
+  { id: "officeworks", name: "Officeworks", market: "Australia" },
+  { id: "costco", name: "Costco", market: "United States" },
+  { id: "staples", name: "Staples", market: "United States" },
   { id: "c5i", name: "C5I", market: "" },
   { id: 'ingram-micro', name: 'Ingram Micro', market: 'Canada' },
 ];

@@ -8,10 +8,10 @@
  */
 
 /** The retailer the header starts on when the link names none (it takes priority over the API's default). */
-export const DEFAULT_RETAILER = "harvey-norman";
+export const DEFAULT_RETAILER = "best-buy"; // a US retailer, so the header starts on the Americas region
 
 /** Retailers that cannot be chosen. */
-export const DISABLED_RETAILERS: string[] = ["ingram-micro", "currys", "officeworks"];
+export const DISABLED_RETAILERS: string[] = ["ingram-micro", "currys", "amazon"];
 
 /** Countries that cannot be chosen, for every retailer. */
 export const DISABLED_COUNTRIES: string[] = ["CA"];
@@ -31,11 +31,14 @@ export const REGION_BY_COUNTRY: Record<string, string> = {
   AU: "Asia",
 };
 
+/** The retailer the header opens on when a region is picked (where the region has one). */
+export const REGION_DEFAULT_RETAILER: Record<string, string> = { Asia: "officeworks", Americas: "best-buy" };
+
 /** The regions the header Region dropdown offers. */
 export const REGIONS: string[] = ["Americas", "Asia", "EMEA"];
 
 /** Regions that cannot be chosen in the header Region dropdown. */
-export const DISABLED_REGIONS: string[] = ["Americas"];
+export const DISABLED_REGIONS: string[] = [];
 
 export const regionDisabled = (region: string) =>
   DISABLED_REGIONS.includes(region);
@@ -43,7 +46,7 @@ export const retailerDisabled = (slug: string) =>
   DISABLED_RETAILERS.includes(slug);
 
 /** Retailers taken out of the header dropdown altogether (not shown, greyed or otherwise). */
-export const HIDDEN_RETAILERS: string[] = ["yodobashi"];
+export const HIDDEN_RETAILERS: string[] = ["yodobashi", "ingram-micro"];
 export const retailerHidden = (slug: string) => HIDDEN_RETAILERS.includes(slug);
 export const countryDisabled = (retailer: string, code: string) =>
   DISABLED_COUNTRIES.includes(code) ||

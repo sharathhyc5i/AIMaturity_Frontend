@@ -59,7 +59,12 @@ export interface Cell {
 export interface Score {
   dimension: DimCode; level: number; fraction: number; value: number; number: string; h: boolean
   label: string; key: string; stage: string; ceiling: number; cells: Cell[]
+  /** The dimension's average question score (0-1), unrounded */
+  average?: number | null
 }
+/** A dimension's score for the overall, from the unrounded average (the shown value is rounded to 2 decimals) */
+export const unroundedValue = (s: Score): number =>
+  typeof s.average === 'number' ? s.average * 5 : s.value
 export interface Info {
   id: number
   retailer: { slug: string; name: string; route: number; segment: string }

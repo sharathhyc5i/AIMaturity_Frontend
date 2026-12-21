@@ -12,6 +12,7 @@ import { useFilters } from "../lib/filters";
 import { SAMPLE_PERIOD, hasSample } from "../lib/sample";
 import {
   DISABLED_NOTE,
+  COUNTRY_LABEL,
   REGION_BY_COUNTRY,
   REGION_DEFAULT_RETAILER,
   REGIONS,
@@ -84,7 +85,7 @@ function Filters() {
           const off = retailerDisabled(x.slug);
           return {
             value: x.slug,
-            label: `${x.name.toUpperCase()} - ${x.markets.filter((m) => !countryDisabled(x.slug, m.code)).map((m) => m.code).join(", ")}`,
+            label: `${x.name.toUpperCase()} - ${x.markets.filter((m) => !countryDisabled(x.slug, m.code)).map((m) => COUNTRY_LABEL[m.code] ?? m.code).join(", ")}`,
             disabled: off,
             hint: off ? DISABLED_NOTE : undefined,
           };

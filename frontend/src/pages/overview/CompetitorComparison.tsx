@@ -682,8 +682,6 @@ const VENDOR_LOGO: Record<string, string> = {
   costco: "/Costco.png",
   staples: "/Staples.png",
 };
-/** Shown name for a vendor: the data keeps "Microsoft"; the page shows it as Ecosystem/OEM */
-const showName = (x: string) => (x === "Microsoft" ? "Ecosystem/OEM" : x);
 const lvText = (v: number | null | undefined) =>
   v == null ? "—" : v > 0 ? v.toFixed(2) : "Not established";
 
@@ -1039,7 +1037,7 @@ function Compare({
                   wide
                   options={allOptions.map((x) => ({
                     value: x,
-                    label: showName(x),
+                    label: x,
                     disabled: !isOpen(x),
                     hint: !isOpen(x)
                       ? DISABLED_NOTE
@@ -1271,7 +1269,7 @@ function EntityCard({
           <Mark name={e.name} color={color} />
         )}
         <div className="ecard__who">
-          <h3 title={showName(e.name)}>{showName(e.name)}</h3>
+          <h3 title={e.name}>{e.name}</h3>
           <p>
             {role} · {market}
           </p>
@@ -1585,7 +1583,7 @@ function MultiSelect({
                   }}
                   aria-hidden="true"
                 />
-                {showName(x)}
+                {x}
               </li>
             );
           })}

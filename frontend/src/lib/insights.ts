@@ -1,7 +1,7 @@
 /* Shared by the Account assessment's Insights panel and Summary: the run's questions and their
    scores, grouped into sub-theme areas. */
 import { useMemo } from "react";
-import { useScoped, type DimCode, type QRow, type Score } from "./api";
+import { unroundedValue, useScoped, type DimCode, type QRow, type Score } from "./api";
 import { COMING_SOON } from "./constants";
 import { dryRunQuestions, hasDryRun } from "./dryRun";
 
@@ -123,7 +123,7 @@ export function insightsFor({
       `Of ${plural(vals.length, "scored question")}, ${good} ${good === 1 ? "is" : "are"} rated Good, ${okay} Okay and ${poor} Needs optimization.`,
     ];
   } else {
-    const avg = counted.length ? counted.reduce((a, s) => a + s.value, 0) / counted.length : 0;
+    const avg = counted.length ? counted.reduce((a, s) => a + unroundedValue(s), 0) / counted.length : 0;
     const sorted = [...counted].sort((a, b) => b.value - a.value);
     const best = sorted[0];
     const worst = sorted[sorted.length - 1];
@@ -146,7 +146,7 @@ export function insightsFor({
 export function summaryFor(questions: QRow[], scores: Score[]) {
   const counted = scores.filter((s) => !COMING_SOON.has(s.dimension));
   const soon = scores.filter((s) => COMING_SOON.has(s.dimension));
-  const avg = counted.length ? counted.reduce((a, s) => a + s.value, 0) / counted.length : 0;
+  const avg = counted.length ? counted.reduce((a, s) => a + unroundedValue(s), 0) / counted.length : 0;
   const vals = questions.map(valueOf).filter((v): v is number => v != null);
   const share = (f: (v: number) => boolean) =>
     vals.length ? pct(vals.filter(f).length / vals.length) : "0%";

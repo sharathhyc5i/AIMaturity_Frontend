@@ -71,11 +71,12 @@ import { dryRunQuestions, hasDryRun } from "../../lib/dryRun";
 const CMP_RETAILER = "harvey-norman";
 /** The market the retailer comparison is loaded for: the enabled retailers are in Australia */
 const CMP_MARKET = "AU";
-const CMP_OPEN = ["harvey-norman", "jb-hi-fi", "officeworks", "best-buy", "costco", "staples"];
+const CMP_OPEN = ["harvey-norman", "jb-hi-fi", "officeworks", "best-buy", "costco", "staples", "currys", "argos"];
 /** The market each open retailer is assessed in, so its comparison loads from that market */
 const CMP_MARKET_OF: Record<string, string> = {
   "harvey-norman": "AU", "jb-hi-fi": "AU", officeworks: "AU",
   "best-buy": "US", costco: "US", staples: "US",
+  currys: "GB", argos: "GB",
 };
 /** Competitor and Technology partner comparisons: only these can be picked; the rest are greyed out. */
 const VENDOR_OPEN: Record<string, string[]> = {
@@ -680,6 +681,8 @@ const VENDOR_LOGO: Record<string, string> = {
   harveynorman: "/HarveyNorman.png",
   officeworks: "/Officeworks.png",
   costco: "/Costco.png",
+  currys: "/Currys.svg",
+  argos: "/Argos.svg",
   staples: "/Staples.png",
 };
 const lvText = (v: number | null | undefined) =>

@@ -14,6 +14,7 @@ const NAMES: Record<string, string> = {
   'jb-hi-fi': 'JB Hi-Fi',
   officeworks: 'Officeworks',
   costco: 'Costco',
+  argos: 'Argos',
   staples: 'Staples',
   'ingram-micro': 'Ingram Micro',
   amazon: 'Amazon',
@@ -25,7 +26,8 @@ const LOGOS: Record<string, string> = {
   microsoft: "/microsoft.png", // or .svg
   c5i: "/c5ilogo.png",
   "best-buy": "/bestbuy.png",
-  currys: "/Currys.png",
+  currys: "/Currys.svg",
+  argos: "/Argos.svg",
   yodobashi: "/Yodobashi.png",
   "jb-hi-fi": "/JB_HiFi.png",
   "ingram-micro": "/Ingram.png", // if available

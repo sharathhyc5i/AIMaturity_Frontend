@@ -1,4 +1,4 @@
-import type { Score } from "../lib/api";
+import { unroundedValue, type Score } from "../lib/api";
 import { withSampleScore } from "../lib/sample";
 import { COMING_SOON } from "../lib/constants";
 import "./OverallRating.css";
@@ -31,7 +31,7 @@ export function OverallRating({
   // Dimensions still coming soon are left out of the overall score
   const counted = scores.filter((s) => !COMING_SOON.has(s.dimension));
   if (!counted.length) return null;
-  const values = counted.map((s) => withSampleScore(retailer)(s).value);
+  const values = counted.map((s) => unroundedValue(withSampleScore(retailer)(s)));
   const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
   const level = Math.min(5, Math.max(1, Math.floor(avg)));
   const stage = stageOf(level);

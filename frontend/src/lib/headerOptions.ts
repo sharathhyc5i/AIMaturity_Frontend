@@ -11,13 +11,16 @@
 export const DEFAULT_RETAILER = "best-buy"; // a US retailer, so the header starts on the Americas region
 
 /** Retailers that cannot be chosen. */
-export const DISABLED_RETAILERS: string[] = ["ingram-micro", "currys", "amazon"];
+export const DISABLED_RETAILERS: string[] = ["ingram-micro", "amazon"];
 
 /** Countries that cannot be chosen, for every retailer. */
 export const DISABLED_COUNTRIES: string[] = ["CA"];
 
 /** Countries that cannot be chosen for one retailer only, e.g. { 'best-buy': ['CA'] }. */
 export const DISABLED_COUNTRIES_BY_RETAILER: Record<string, string[]> = {};
+
+/** How a country code is shown in the retailer list (the code itself is unchanged). */
+export const COUNTRY_LABEL: Record<string, string> = { GB: "UK" };
 
 /** Note shown under a disabled option. */
 export const DISABLED_NOTE = "Not available yet";
@@ -32,7 +35,7 @@ export const REGION_BY_COUNTRY: Record<string, string> = {
 };
 
 /** The retailer the header opens on when a region is picked (where the region has one). */
-export const REGION_DEFAULT_RETAILER: Record<string, string> = { Asia: "officeworks", Americas: "best-buy" };
+export const REGION_DEFAULT_RETAILER: Record<string, string> = { Asia: "officeworks", Americas: "best-buy", EMEA: "argos" };
 
 /** The regions the header Region dropdown offers. */
 export const REGIONS: string[] = ["Americas", "Asia", "EMEA"];

@@ -7,7 +7,7 @@ import { DIM_INK, fmtPeriod } from '../../lib/constants'
 import { RUN_PARAMETERS } from '../../lib/runParameters'
 import { sampleLabel } from '../../lib/sample'
 import { useFilters } from '../../lib/filters'
-import { REGIONS, REGION_BY_COUNTRY, retailerDisabled } from '../../lib/headerOptions'
+import { REGIONS, REGION_BY_COUNTRY, countryDisabled, retailerDisabled } from '../../lib/headerOptions'
 
 interface Data {
   accounts: { retailer: string; slug: string; segment: string; route: string; market: string; market_code: string; peers: string[]; periods: number; latest: string; data_source: string; scores: Record<string, string> }[]
@@ -25,7 +25,7 @@ function View({ d }: { d: Data }) {
   const { market } = useFilters()
   const region = REGION_BY_COUNTRY[market] ?? REGIONS[0]
   const accounts = d.accounts.filter(
-    (a) => REGION_BY_COUNTRY[a.market_code] === region && !retailerDisabled(a.slug),
+    (a) => REGION_BY_COUNTRY[a.market_code] === region && !retailerDisabled(a.slug) && !countryDisabled(a.slug, a.market_code),
   )
   const open = (slug: string, market: string, period: string) =>
     nav({ pathname: '/overview/account-assessment', search: `?retailer=${slug}&market=${market}&period=${period}` })

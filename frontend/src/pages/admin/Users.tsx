@@ -92,7 +92,6 @@ function View({ d }: { d: Data }) {
     onError: (e) => { fail(e); setRemoving(null) },
   })
   const submit = (e: FormEvent) => { e.preventDefault(); add.mutate() }
-  const domains = d.allowed_domains.map((x) => `@${x}`).join(' and ')
   const admins = d.users.filter((u) => u.role === 'admin').length
 
   return (
@@ -100,10 +99,7 @@ function View({ d }: { d: Data }) {
       <PageHeader />
       <div className="notice notice--info" role="note">
         <p>
-          {domains
-            ? <>Anyone whose Microsoft sign-in email ends in {domains} can sign in as a user, as can the people on the access list set in configuration. </>
-            : <>Only the people on the access list set in configuration can sign in as users. </>}
-          Add people here to make them admins. {d.admin_emails.join(' and ')} are admins set in configuration.
+          Only users with a @microsoft.com sign-in email have access to this application. For access, please contact an administrator. Administrators can add people here to grant them admin rights. {d.admin_emails.join(' and ')} are administrators set in configuration.
         </p>
       </div>
 

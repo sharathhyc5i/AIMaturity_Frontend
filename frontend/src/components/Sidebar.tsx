@@ -200,7 +200,7 @@ export function Sidebar({
           <div className="sidebar__run-text">
             <b>
               {info.data_source === "workflow"
-                ? "Workflow run"
+                ? "Last updated"
                 : info.data_source === "not_run"
                   ? "Not run yet"
                   : "Assessment"}
